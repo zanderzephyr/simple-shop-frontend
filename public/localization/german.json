@@ -186,11 +186,6 @@
 					"customer": "Kunde"
 				}
 			},
-			"imageManagement": {
-				"deleteImage": "Bild löschen",
-				"modifyImage": "Bild ändern",
-				"uploadImage": "Bild hochladen"
-			},
 			"paginator": {
 				"itemsPerPage": "Einträge pro Seite",
 				"of": "von",
