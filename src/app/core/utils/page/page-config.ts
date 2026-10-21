@@ -1,4 +1,3 @@
-// Test commit
 export class PageConfig {
 	readonly #pageIndex: number;
 
