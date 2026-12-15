@@ -8,7 +8,8 @@ import {
 	PLATFORM_ID,
 	Signal,
 	signal,
-	WritableSignal
+	WritableSignal,
+	ChangeDetectionStrategy,
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -22,7 +23,8 @@ import { ImageManagementConfig } from '@ui/image-management/image-management-con
 	selector: 'app-image-management',
 	imports: [MatIconModule, NgOptimizedImage, MatButtonModule],
 	templateUrl: './image-management.html',
-	styleUrl: './image-management.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './image-management.scss',
 })
 export class ImageManagementComponent {
 	readonly #platformId: Object = inject(PLATFORM_ID);
@@ -32,8 +34,12 @@ export class ImageManagementComponent {
 	public readonly imageManagementConfig: InputSignal<ImageManagementConfig> = input.required();
 
 	// This input is only used initially. As soon as the user modifies the initial image, that new image is used.
-	public readonly imageStorageKey: InputSignal<string | undefined> = input<string | undefined>(undefined);
-	readonly #modifiableImageStorageKey: WritableSignal<string | undefined> = signal(undefined, { equal: () => false });
+	public readonly imageStorageKey: InputSignal<string | undefined> = input<string | undefined>(
+		undefined,
+	);
+	readonly #modifiableImageStorageKey: WritableSignal<string | undefined> = signal(undefined, {
+		equal: () => false,
+	});
 	#imageModified: boolean = false;
 	readonly #effectiveStorageKey: Signal<string | undefined> = computed(() => {
 		const imageStorageKey: string | undefined = this.imageStorageKey();
@@ -43,7 +49,9 @@ export class ImageManagementComponent {
 
 	protected readonly imageUrl: Signal<string | undefined> = computed(() => {
 		const storageKeyToUse: string | undefined = this.#effectiveStorageKey();
-		return storageKeyToUse === undefined ? undefined : this.imageManagementConfig().createDownloadUrl(storageKeyToUse);
+		return storageKeyToUse === undefined
+			? undefined
+			: this.imageManagementConfig().createDownloadUrl(storageKeyToUse);
 	});
 
 	public constructor() {
@@ -66,9 +74,10 @@ export class ImageManagementComponent {
 			const hiddenInput: HTMLInputElement = document.createElement('input');
 			hiddenInput.type = 'file';
 
-			hiddenInput.accept = this.imageManagementConfig().getAllowedFileTypes()
-				.map(fileType => fileType.toLowerCase())
-				.map(fileType => fileType === 'jpg' ? 'image/jpeg' : ('image/' + fileType))
+			hiddenInput.accept = this.imageManagementConfig()
+				.getAllowedFileTypes()
+				.map((fileType) => fileType.toLowerCase())
+				.map((fileType) => (fileType === 'jpg' ? 'image/jpeg' : 'image/' + fileType))
 				.join(',');
 
 			hiddenInput.onchange = async (event: Event): Promise<void> => {
@@ -91,7 +100,8 @@ export class ImageManagementComponent {
 	async #doSetImage(file: File | undefined): Promise<void> {
 		if (file !== undefined) {
 			try {
-				const storageKey: string | undefined = await this.imageManagementConfig().uploadImage(file);
+				const storageKey: string | undefined =
+					await this.imageManagementConfig().uploadImage(file);
 				if (storageKey !== undefined) {
 					this.#imageModified = true;
 					this.#modifiableImageStorageKey.set(storageKey);
@@ -103,7 +113,7 @@ export class ImageManagementComponent {
 					// message or at least to error message localization keys could be done in the specific service
 					// representations of the frontend.
 					'Error during image upload. Images must only be at max 5MB!',
-					(config) => config.setDisableClose(true)
+					(config) => config.setDisableClose(true),
 				);
 				const dialogResult = await dialogReference.getResult();
 			}

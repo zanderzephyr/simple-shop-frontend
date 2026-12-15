@@ -9,7 +9,8 @@ import {
 	Signal,
 	signal,
 	viewChild,
-	WritableSignal
+	WritableSignal,
+	ChangeDetectionStrategy,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -23,7 +24,8 @@ import { ScrollDirection } from './scroll-direction';
 	selector: 'app-carousel',
 	imports: [MatButtonModule, MatIconModule],
 	templateUrl: './carousel.html',
-	styleUrl: './carousel.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './carousel.scss',
 })
 export class CarouselComponent {
 	public readonly scrollHorizontally: InputSignal<boolean> = input(true);
@@ -32,41 +34,54 @@ export class CarouselComponent {
 	/**
 	 * Scroll step in pixels. If undefined, the viewport height or width is used.
 	 */
-		// First generic type param of input is the type left of =. The second generic type param is the type of the
-		// value parameter of the transform function. input returns an InputSignalWithTransform<TARGET_TYPE,
-		// SOURCE_TYPE> and InputSignal extends InputSignalWithTransform<T,T>.
-	public readonly scrollStepInPx: InputSignal<number | undefined> = input<number | undefined, number | undefined>(this.#DEFAULT_SCROLL_STEP_IN_PX, {
-		transform: this.#validateScrollStepInPx.bind(this)
+	// First generic type param of input is the type left of =. The second generic type param is the type of the
+	// value parameter of the transform function. input returns an InputSignalWithTransform<TARGET_TYPE,
+	// SOURCE_TYPE> and InputSignal extends InputSignalWithTransform<T,T>.
+	public readonly scrollStepInPx: InputSignal<number | undefined> = input<
+		number | undefined,
+		number | undefined
+	>(this.#DEFAULT_SCROLL_STEP_IN_PX, {
+		transform: this.#validateScrollStepInPx.bind(this),
 	});
 
 	readonly #DEFAULT_INITIAL_SCROLL_DELAY_IN_MS: number = 400;
 	/**
 	 * Delay in milliseconds before continuous scrolling starts. Defaults to 400ms.
 	 */
-	public readonly initialScrollDelayInMs: InputSignal<number> = input(this.#DEFAULT_INITIAL_SCROLL_DELAY_IN_MS, {
-		transform: this.#validateInitialScrollDelayInMs.bind(this)
-	});
+	public readonly initialScrollDelayInMs: InputSignal<number> = input(
+		this.#DEFAULT_INITIAL_SCROLL_DELAY_IN_MS,
+		{
+			transform: this.#validateInitialScrollDelayInMs.bind(this),
+		},
+	);
 
 	readonly #DEFAULT_CONTINUOUS_SCROLL_STEP_IN_PERCENT: number = 0.15;
 	/**
 	 * Scroll step for continuous scrolling via keeping the scroll buttons pressed down. The number is interpreted as
 	 * a percentage of the scrollStep parameter. Defaults to 0.15 (i.e. 15% of the scrollStep).
 	 */
-	public readonly continuousScrollStepInPercent: InputSignal<number> = input(this.#DEFAULT_CONTINUOUS_SCROLL_STEP_IN_PERCENT, {
-		transform: this.#validateContinuousScrollStepInPercent.bind(this)
-	});
+	public readonly continuousScrollStepInPercent: InputSignal<number> = input(
+		this.#DEFAULT_CONTINUOUS_SCROLL_STEP_IN_PERCENT,
+		{
+			transform: this.#validateContinuousScrollStepInPercent.bind(this),
+		},
+	);
 
 	readonly #DEFAULT_CONTINUOUS_SCROLL_SPEED_IN_MS: number = 40;
 	/**
 	 * Scroll speed for continuous scrolling via keeping the scroll buttons pressed down in milliseconds. Defaults to
 	 * 40ms (which looks nearly fluid).
 	 */
-	public readonly continuousScrollSpeedInMs: InputSignal<number> = input(this.#DEFAULT_CONTINUOUS_SCROLL_SPEED_IN_MS, {
-		transform: this.#validateContinuousScrollSpeedInMs.bind(this)
-	});
+	public readonly continuousScrollSpeedInMs: InputSignal<number> = input(
+		this.#DEFAULT_CONTINUOUS_SCROLL_SPEED_IN_MS,
+		{
+			transform: this.#validateContinuousScrollSpeedInMs.bind(this),
+		},
+	);
 
 	// using TS private instead of JS private due to Angular restrictions.
-	private readonly carouselContent: Signal<ElementRef<HTMLDivElement>> = viewChild.required<ElementRef<HTMLDivElement>>('carouselContent');
+	private readonly carouselContent: Signal<ElementRef<HTMLDivElement>> =
+		viewChild.required<ElementRef<HTMLDivElement>>('carouselContent');
 
 	protected readonly scrollButtonsVisible: WritableSignal<boolean> = signal(false);
 	protected readonly disableBackwardButton: WritableSignal<boolean> = signal(true);
@@ -96,12 +111,14 @@ export class CarouselComponent {
 
 				const scrollListener = () => this.#updateButtonDisabledStates();
 				element.addEventListener('scroll', scrollListener);
-				this.#destroyRef.onDestroy(() => element.removeEventListener('scroll', scrollListener));
+				this.#destroyRef.onDestroy(() =>
+					element.removeEventListener('scroll', scrollListener),
+				);
 
 				// If the element is too small to scroll, the forward button would stay enabled per default. Calling
 				// the update method here to prevent that.
 				this.#updateButtonDisabledStates();
-			}
+			},
 		});
 	}
 
@@ -126,7 +143,11 @@ export class CarouselComponent {
 		let valueToUse: number | undefined = value;
 
 		if (value !== undefined && value <= 0) {
-			console.warn('Scroll step in pixel has to be >0. Falling back to ' + this.#DEFAULT_SCROLL_STEP_IN_PX + '.');
+			console.warn(
+				'Scroll step in pixel has to be >0. Falling back to ' +
+					this.#DEFAULT_SCROLL_STEP_IN_PX +
+					'.',
+			);
 			valueToUse = this.#DEFAULT_SCROLL_STEP_IN_PX;
 		}
 
@@ -137,7 +158,11 @@ export class CarouselComponent {
 		let valueToUse: number = value;
 
 		if (value < 0) {
-			console.warn('Initial scroll delay in ms has to be >=0. Falling back to ' + this.#DEFAULT_INITIAL_SCROLL_DELAY_IN_MS + '.');
+			console.warn(
+				'Initial scroll delay in ms has to be >=0. Falling back to ' +
+					this.#DEFAULT_INITIAL_SCROLL_DELAY_IN_MS +
+					'.',
+			);
 			valueToUse = this.#DEFAULT_INITIAL_SCROLL_DELAY_IN_MS;
 		}
 
@@ -148,7 +173,11 @@ export class CarouselComponent {
 		let valueToUse: number = value;
 
 		if (value <= 0) {
-			console.warn('Continuous scroll step in percent has to be >0. Falling back to ' + this.#DEFAULT_CONTINUOUS_SCROLL_STEP_IN_PERCENT + '.');
+			console.warn(
+				'Continuous scroll step in percent has to be >0. Falling back to ' +
+					this.#DEFAULT_CONTINUOUS_SCROLL_STEP_IN_PERCENT +
+					'.',
+			);
 			valueToUse = this.#DEFAULT_CONTINUOUS_SCROLL_STEP_IN_PERCENT;
 		}
 
@@ -159,7 +188,11 @@ export class CarouselComponent {
 		let valueToUse: number = value;
 
 		if (value <= 0) {
-			console.warn('Continuous scroll speed in ms has to be >0. Falling back to ' + this.#DEFAULT_CONTINUOUS_SCROLL_SPEED_IN_MS + '.');
+			console.warn(
+				'Continuous scroll speed in ms has to be >0. Falling back to ' +
+					this.#DEFAULT_CONTINUOUS_SCROLL_SPEED_IN_MS +
+					'.',
+			);
 			valueToUse = this.#DEFAULT_CONTINUOUS_SCROLL_SPEED_IN_MS;
 		}
 
@@ -173,15 +206,18 @@ export class CarouselComponent {
 
 		const mouseUpListener = () => this.stopScrolling();
 		document.addEventListener('mouseup', mouseUpListener);
-		this.#documentMouseUpListener = () => document.removeEventListener('mouseup', mouseUpListener);
+		this.#documentMouseUpListener = () =>
+			document.removeEventListener('mouseup', mouseUpListener);
 
-		const directionNumerical: number = (direction === ScrollDirection.BACKWARD ? -1 : 1);
+		const directionNumerical: number = direction === ScrollDirection.BACKWARD ? -1 : 1;
 
 		const step: number = this.#getScrollStep() * directionNumerical;
 		this.#scroll(step, 'smooth');
 
 		this.#initialScrollDelayHandle = setTimeout(() => {
-			const continuousStep: number = Math.round(this.#getScrollStep() * this.continuousScrollStepInPercent()) * directionNumerical;
+			const continuousStep: number =
+				Math.round(this.#getScrollStep() * this.continuousScrollStepInPercent()) *
+				directionNumerical;
 			this.#continuousScrollingHandle = setInterval(() => {
 				if (this.#activeHoveredDirection === direction) {
 					this.#scroll(continuousStep, 'auto');

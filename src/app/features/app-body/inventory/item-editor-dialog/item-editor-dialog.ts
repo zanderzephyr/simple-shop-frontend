@@ -1,4 +1,12 @@
-import { Component, computed, inject, signal, Signal, WritableSignal } from '@angular/core';
+import {
+	Component,
+	computed,
+	inject,
+	signal,
+	Signal,
+	WritableSignal,
+	ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormBuilder, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -23,37 +31,63 @@ interface ItemShape {
 
 @Component({
 	selector: 'app-item-editor-dialog',
-	imports: [MatFormFieldModule, MatInputModule, ReactiveFormsModule, MatSelectModule, PositiveIntegersOnlyDirective],
+	imports: [
+		MatFormFieldModule,
+		MatInputModule,
+		ReactiveFormsModule,
+		MatSelectModule,
+		PositiveIntegersOnlyDirective,
+	],
 	templateUrl: './item-editor-dialog.html',
-	styleUrl: './item-editor-dialog.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './item-editor-dialog.scss',
 })
 export class ItemEditorDialogComponent extends GeneralDialogContentComponent<
 	ItemEditorDialogData,
 	Item
 > {
 	readonly #localizationService: LocalizationService = inject(LocalizationService);
-	protected readonly descriptionText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.DESCRIPTION_KEY));
-	protected readonly descriptionErrorText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.DESCRIPTION_ERROR_KEY));
-	protected readonly mediaTypeText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.MEDIA_TYPE_KEY));
-	protected readonly mediaTypeErrorText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.MEDIA_TYPE_ERROR_KEY));
-	protected readonly priceText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.PRICE_KEY));
-	protected readonly priceErrorText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.PRICE_ERROR_KEY));
-	protected readonly stockText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.STOCK_KEY));
-	protected readonly stockErrorText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.STOCK_ERROR_KEY));
-	protected readonly titleText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.TITLE_KEY));
-	protected readonly titleErrorText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.TITLE_ERROR_KEY));
+	protected readonly descriptionText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.DESCRIPTION_KEY),
+	);
+	protected readonly descriptionErrorText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.DESCRIPTION_ERROR_KEY),
+	);
+	protected readonly mediaTypeText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.MEDIA_TYPE_KEY),
+	);
+	protected readonly mediaTypeErrorText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.MEDIA_TYPE_ERROR_KEY),
+	);
+	protected readonly priceText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.PRICE_KEY),
+	);
+	protected readonly priceErrorText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.PRICE_ERROR_KEY),
+	);
+	protected readonly stockText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.STOCK_KEY),
+	);
+	protected readonly stockErrorText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.STOCK_ERROR_KEY),
+	);
+	protected readonly titleText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.TITLE_KEY),
+	);
+	protected readonly titleErrorText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.TITLE_ERROR_KEY),
+	);
 
-	protected readonly localizedMediaTypes: Signal<
-		readonly LocalizedObject<MediaType>[]
-	> = computed(() => {
-		const mediaTypes: MediaType[] = Object.values(MediaType);
-		const options: LocalizedObject<MediaType>[] = mediaTypes.map((t) => {
-			const localizationKey: string = Keys.MEDIA_TYPE_ENUM_KEY + t.id.toLowerCase();
-			const label: string = this.#localizationService.getValue(localizationKey);
-			return { object: t, localizedLabel: label };
+	protected readonly localizedMediaTypes: Signal<readonly LocalizedObject<MediaType>[]> =
+		computed(() => {
+			const mediaTypes: MediaType[] = Object.values(MediaType);
+			const options: LocalizedObject<MediaType>[] = mediaTypes.map((t) => {
+				const localizationKey: string = Keys.MEDIA_TYPE_ENUM_KEY + t.id.toLowerCase();
+				const label: string = this.#localizationService.getValue(localizationKey);
+				return { object: t, localizedLabel: label };
+			});
+			return Object.freeze(options);
 		});
-		return Object.freeze(options);
-	});
 
 	readonly #formBuilder: FormBuilder = inject(FormBuilder);
 
@@ -62,21 +96,21 @@ export class ItemEditorDialogComponent extends GeneralDialogContentComponent<
 	protected readonly itemForm = this.#formBuilder.group({
 		title: [
 			this.#initialItem?.getTitle() ?? null,
-			[Validators.required, Validators.maxLength(400)]
+			[Validators.required, Validators.maxLength(400)],
 		],
 		mediaType: [this.#initialItem?.getMediaType() ?? null, [Validators.required]],
 		stock: [
 			this.#initialItem?.getStock() ?? null,
-			[Validators.required, Validators.min(0), Validators.max(JAVA_MAX_INT_VALUE)]
+			[Validators.required, Validators.min(0), Validators.max(JAVA_MAX_INT_VALUE)],
 		],
 		price: [
 			this.#initialItem?.getPrice() ?? null,
-			[Validators.required, Validators.min(0), Validators.max(JAVA_MAX_INT_VALUE)]
+			[Validators.required, Validators.min(0), Validators.max(JAVA_MAX_INT_VALUE)],
 		],
 		description: [
 			this.#initialItem?.getDescription() ?? null,
-			[Validators.required, Validators.maxLength(4000)]
-		]
+			[Validators.required, Validators.maxLength(4000)],
+		],
 	});
 
 	protected readonly MAX_NUMBER_VALUE: number = JAVA_MAX_INT_VALUE;
@@ -98,7 +132,7 @@ export class ItemEditorDialogComponent extends GeneralDialogContentComponent<
 			mediaType: this.#initialItem?.getMediaType() ?? null,
 			stock: this.#initialItem?.getStock() ?? null,
 			price: this.#initialItem?.getPrice() ?? null,
-			description: this.#initialItem?.getDescription() ?? null
+			description: this.#initialItem?.getDescription() ?? null,
 		});
 	}
 

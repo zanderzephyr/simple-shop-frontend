@@ -1,4 +1,12 @@
-import { Component, computed, effect, inject, Signal, signal } from '@angular/core';
+import {
+	Component,
+	computed,
+	effect,
+	inject,
+	Signal,
+	signal,
+	ChangeDetectionStrategy,
+} from '@angular/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Title } from '@angular/platform-browser';
 import { LocalizationService } from '@core/localization/localization-service';
@@ -11,7 +19,8 @@ import { AppHeaderComponent } from '@features/app-header/app-header';
 	selector: 'app-root',
 	imports: [AppHeaderComponent, AppBodyComponent, AppFooterComponent, MatProgressSpinnerModule],
 	templateUrl: './app.html',
-	styleUrl: './app.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './app.scss',
 })
 export class AppComponent {
 	readonly #titleService: Title = inject(Title);
@@ -20,7 +29,7 @@ export class AppComponent {
 	readonly #localizationService: LocalizationService = inject(LocalizationService);
 
 	protected readonly isFullyInitialized: Signal<boolean> = computed(() =>
-		this.#localizationService.isInitialized()()
+		this.#localizationService.isInitialized()(),
 	);
 
 	constructor() {

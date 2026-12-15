@@ -1,11 +1,22 @@
-import { Component, computed, effect, output, OutputEmitterRef, signal, Signal, WritableSignal } from '@angular/core';
+import {
+	Component,
+	computed,
+	effect,
+	output,
+	OutputEmitterRef,
+	signal,
+	Signal,
+	WritableSignal,
+	ChangeDetectionStrategy,
+} from '@angular/core';
 import { SidebarFiltersComponent } from './sidebar-filters/sidebar-filters';
 
 @Component({
 	selector: 'app-item-search-sidebar',
 	imports: [SidebarFiltersComponent],
 	templateUrl: './item-search-sidebar.html',
-	styleUrl: './item-search-sidebar.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './item-search-sidebar.scss',
 })
 export class ItemSearchSidebarComponent {
 	public readonly visibilityChange: OutputEmitterRef<boolean> = output<boolean>();

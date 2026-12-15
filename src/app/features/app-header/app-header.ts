@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { HeaderCompanyLogoComponent } from './header-company-logo/header-company-logo';
 import { HeaderSearchBarComponent } from './header-search-bar/header-search-bar';
 import { HeaderSessionComponent } from './header-session/header-session';
@@ -7,7 +7,8 @@ import { HeaderSessionComponent } from './header-session/header-session';
 	selector: 'app-header',
 	imports: [HeaderSessionComponent, HeaderCompanyLogoComponent, HeaderSearchBarComponent],
 	templateUrl: './app-header.html',
-	styleUrl: './app-header.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './app-header.scss',
 })
 export class AppHeaderComponent {
 	public constructor() {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 // TODO Refactor using Angular Sidenav components
@@ -6,7 +6,8 @@ import { RouterOutlet } from '@angular/router';
 	selector: 'app-body',
 	imports: [RouterOutlet],
 	templateUrl: './app-body.html',
-	styleUrl: './app-body.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './app-body.scss',
 })
 export class AppBodyComponent {
 	constructor() {

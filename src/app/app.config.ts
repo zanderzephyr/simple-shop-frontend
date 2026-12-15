@@ -1,10 +1,10 @@
-import { provideHttpClient, withXsrfConfiguration } from '@angular/common/http';
+import { provideHttpClient, withXsrfConfiguration, withXhr } from '@angular/common/http';
 import {
 	ApplicationConfig,
 	ErrorHandler,
 	inject,
 	provideAppInitializer,
-	provideBrowserGlobalErrorListeners
+	provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
@@ -44,11 +44,12 @@ export const appConfig: ApplicationConfig = {
 		{ provide: UserService, useClass: ApiUserService },
 
 		provideHttpClient(
+			withXhr(),
 			// Configures Angular to read the gateway's CSRF cookie and append the requested header
 			withXsrfConfiguration({
 				cookieName: 'XSRF-TOKEN',
-				headerName: 'X-XSRF-TOKEN' // default value used by Spring Security
-			})
+				headerName: 'X-XSRF-TOKEN', // default value used by Spring Security
+			}),
 		),
 
 		provideAppInitializer((): Promise<void> => {
@@ -58,6 +59,6 @@ export const appConfig: ApplicationConfig = {
 
 		{ provide: ErrorHandler, useClass: GlobalErrorHandler },
 
-		{ provide: MatPaginatorIntl, useClass: NgMatPaginatorLocalizationService }
-	]
+		{ provide: MatPaginatorIntl, useClass: NgMatPaginatorLocalizationService },
+	],
 };

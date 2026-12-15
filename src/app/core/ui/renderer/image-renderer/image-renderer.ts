@@ -1,4 +1,4 @@
-import { Component, computed, Signal } from '@angular/core';
+import { Component, computed, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { DefaultRendererComponent } from '@ui/renderer/default-renderer';
 import { ImageRendererConfiguration } from './image-renderer-configuration';
@@ -7,7 +7,8 @@ import { ImageRendererConfiguration } from './image-renderer-configuration';
 	selector: 'app-image-renderer',
 	imports: [MatIcon],
 	templateUrl: './image-renderer.html',
-	styleUrl: './image-renderer.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './image-renderer.scss',
 })
 export class ImageRendererComponent extends DefaultRendererComponent<ImageRendererConfiguration> {
 	protected readonly imageUrl: Signal<string | undefined> = computed(() => this.value().getUrl());

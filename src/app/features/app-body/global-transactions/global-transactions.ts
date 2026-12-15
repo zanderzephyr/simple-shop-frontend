@@ -1,10 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
 	selector: 'app-global-transactions',
 	imports: [],
 	templateUrl: './global-transactions.html',
-	styleUrl: './global-transactions.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './global-transactions.scss',
 })
-export class GlobalTransactionsComponent {
-}
+export class GlobalTransactionsComponent {}

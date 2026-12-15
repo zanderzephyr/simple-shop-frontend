@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Consumer } from '@core/utils/functional-interfaces';
@@ -10,7 +10,8 @@ import { TableCellRendererComponent } from '@ui/table/interface/table-cell-rende
 	selector: 'app-inventory-table-action-renderer',
 	imports: [MatButtonModule, MatIconModule],
 	templateUrl: './inventory-table-action-renderer.html',
-	styleUrl: './inventory-table-action-renderer.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './inventory-table-action-renderer.scss',
 })
 export class InventoryTableActionRendererComponent extends TableCellRendererComponent<
 	Map<InventoryTableAction, Consumer<TableCellContext>>

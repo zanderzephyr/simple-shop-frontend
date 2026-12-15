@@ -1,4 +1,12 @@
-import { Component, computed, inject, Signal, signal, WritableSignal } from '@angular/core';
+import {
+	Component,
+	computed,
+	inject,
+	Signal,
+	signal,
+	WritableSignal,
+	ChangeDetectionStrategy,
+} from '@angular/core';
 import { ItemImageService } from '@api/item/item-image/item-image-service';
 import { ImageType } from '@api/item/item-image/model/image-type';
 import { LocalizationService } from '@core/localization/localization-service';
@@ -21,7 +29,8 @@ import * as Keys from './item-image-dialog-utils';
 	selector: 'app-item-image-dialog',
 	imports: [ImageManagementComponent],
 	templateUrl: './item-image-dialog.html',
-	styleUrl: './item-image-dialog.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './item-image-dialog.scss',
 })
 export class ItemImageDialogComponent extends GeneralDialogContentComponent<
 	ItemImageDialogData,
@@ -31,18 +40,22 @@ export class ItemImageDialogComponent extends GeneralDialogContentComponent<
 	private static readonly THUMBNAIL_WIDTH_IN_PX: number = 200;
 
 	readonly #localizationService: LocalizationService = inject(LocalizationService);
-	protected thumbnailTitleText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.THUMBNAIL_TITLE_KEY));
+	protected thumbnailTitleText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.THUMBNAIL_TITLE_KEY),
+	);
 
 	readonly #itemImageService: ItemImageService = inject(ItemImageService);
 
-	protected readonly initialThumbnailStorageKey: WritableSignal<string | undefined> = signal(undefined);
+	protected readonly initialThumbnailStorageKey: WritableSignal<string | undefined> =
+		signal(undefined);
 
-	protected readonly thumbnailImageManagementConfig: ItemImageManagementConfig = new ItemImageManagementConfig({
-		item: this.getDialogData().getItem(),
-		imageType: ImageType.THUMBNAIL,
-		width: ItemImageDialogComponent.THUMBNAIL_WIDTH_IN_PX,
-		height: ItemImageDialogComponent.THUMBNAIL_HEIGHT_IN_PX
-	});
+	protected readonly thumbnailImageManagementConfig: ItemImageManagementConfig =
+		new ItemImageManagementConfig({
+			item: this.getDialogData().getItem(),
+			imageType: ImageType.THUMBNAIL,
+			width: ItemImageDialogComponent.THUMBNAIL_WIDTH_IN_PX,
+			height: ItemImageDialogComponent.THUMBNAIL_HEIGHT_IN_PX,
+		});
 
 	public constructor() {
 		super();
@@ -53,9 +66,11 @@ export class ItemImageDialogComponent extends GeneralDialogContentComponent<
 	#init(): void {
 		const itemId: bigint | undefined = this.#getItemId();
 		if (itemId !== undefined) {
-			this.#itemImageService.getImages(itemId).then(response =>
-				this.initialThumbnailStorageKey.set(response.getThumbnailImageStorageKey())
-			);
+			this.#itemImageService
+				.getImages(itemId)
+				.then((response) =>
+					this.initialThumbnailStorageKey.set(response.getThumbnailImageStorageKey()),
+				);
 		}
 	}
 

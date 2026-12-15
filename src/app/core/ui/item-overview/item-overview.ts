@@ -1,9 +1,17 @@
-import { Component, computed, inject, input, InputSignal, resource, ResourceRef, Signal } from '@angular/core';
+import {
+	Component,
+	computed,
+	inject,
+	input,
+	InputSignal,
+	resource,
+	ResourceRef,
+	Signal,
+	ChangeDetectionStrategy,
+} from '@angular/core';
 import { ItemImageService } from '@api/item/item-image/item-image-service';
 import { RequestResourcesResponse } from '@api/item/item-image/model/request-resources-response';
-import {
-	ImageS3StorageKeyToUrlFormatterOptions
-} from '@core/utils/s3-storage-key-formatter/image-s3-storage-key-to-url-formatter-options';
+import { ImageS3StorageKeyToUrlFormatterOptions } from '@core/utils/s3-storage-key-formatter/image-s3-storage-key-to-url-formatter-options';
 import { ItemOverviewData } from '@ui/item-overview/item-overview-data';
 import { ImageRendererComponent } from '@ui/renderer/image-renderer/image-renderer';
 import { ImageRendererConfiguration } from '@ui/renderer/image-renderer/image-renderer-configuration';
@@ -14,7 +22,8 @@ import { ImageRendererConfiguration } from '@ui/renderer/image-renderer/image-re
 	selector: 'app-item-overview',
 	imports: [ImageRendererComponent],
 	templateUrl: './item-overview.html',
-	styleUrl: './item-overview.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './item-overview.scss',
 })
 export class ItemOverviewComponent {
 	private static readonly THUMBNAIL_HEIGHT_IN_PX: number = 200;
@@ -32,23 +41,28 @@ export class ItemOverviewComponent {
 				console.error('Item without ID in item overview!');
 				return undefined;
 			}
-			const response: RequestResourcesResponse = await this.#itemImageService.getImages(itemId);
+			const response: RequestResourcesResponse =
+				await this.#itemImageService.getImages(itemId);
 			return response.getThumbnailImageStorageKey();
-		}
+		},
 	});
 
 	protected readonly imageRendererConfig: Signal<ImageRendererConfiguration> = computed(() => {
 		const itemThumbnailStorageKey: string | undefined = this.#thumbnailResource.value();
 		let itemThumbnailUrl: string | undefined = undefined;
 		if (itemThumbnailStorageKey !== undefined) {
-			const options: ImageS3StorageKeyToUrlFormatterOptions = new ImageS3StorageKeyToUrlFormatterOptions({
-				height: ItemOverviewComponent.THUMBNAIL_HEIGHT_IN_PX,
-				width: ItemOverviewComponent.THUMBNAIL_WIDTH_IN_PX,
-				baseUrl: this.#itemImageService.getBaseUrl(),
-				bucketName: this.#itemImageService.getBucketName(),
-				fileType: 'webp'
-			});
-			itemThumbnailUrl = this.#itemImageService.createImageUrl(itemThumbnailStorageKey, options);
+			const options: ImageS3StorageKeyToUrlFormatterOptions =
+				new ImageS3StorageKeyToUrlFormatterOptions({
+					height: ItemOverviewComponent.THUMBNAIL_HEIGHT_IN_PX,
+					width: ItemOverviewComponent.THUMBNAIL_WIDTH_IN_PX,
+					baseUrl: this.#itemImageService.getBaseUrl(),
+					bucketName: this.#itemImageService.getBucketName(),
+					fileType: 'webp',
+				});
+			itemThumbnailUrl = this.#itemImageService.createImageUrl(
+				itemThumbnailStorageKey,
+				options,
+			);
 		}
 
 		return new ImageRendererConfiguration(itemThumbnailUrl);
@@ -63,7 +77,7 @@ export class ItemOverviewComponent {
 		const discount: number | undefined = this.data().getDiscount();
 		if (discount !== undefined) {
 			const price: number = this.data().getItem().getPrice();
-			return (price * (1 - discount) / 100).toFixed(2);
+			return ((price * (1 - discount)) / 100).toFixed(2);
 		}
 		return undefined;
 	});

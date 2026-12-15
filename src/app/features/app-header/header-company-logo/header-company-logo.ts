@@ -1,4 +1,4 @@
-import { Component, computed, inject, Signal } from '@angular/core';
+import { Component, computed, inject, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LocalizationService } from '@core/localization/localization-service';
 import * as LocalizationKeys from './header-company-logo-utils';
@@ -7,13 +7,14 @@ import * as LocalizationKeys from './header-company-logo-utils';
 	selector: 'app-header-company-logo',
 	imports: [RouterLink],
 	templateUrl: './header-company-logo.html',
-	styleUrl: './header-company-logo.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './header-company-logo.scss',
 })
 export class HeaderCompanyLogoComponent {
 	readonly #localizationService: LocalizationService = inject(LocalizationService);
 
 	protected readonly subheaderText: Signal<string> = computed(() =>
-		this.#localizationService.getValue(LocalizationKeys.SUBHEADER_KEY)
+		this.#localizationService.getValue(LocalizationKeys.SUBHEADER_KEY),
 	);
 
 	public constructor() {

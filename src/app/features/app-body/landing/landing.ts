@@ -1,4 +1,12 @@
-import { Component, computed, inject, Signal, signal, WritableSignal } from '@angular/core';
+import {
+	Component,
+	computed,
+	inject,
+	Signal,
+	signal,
+	WritableSignal,
+	ChangeDetectionStrategy,
+} from '@angular/core';
 import { ItemService } from '@api/item/item-service';
 import { Item } from '@api/item/model/item';
 import { LocalizationService } from '@core/localization/localization-service';
@@ -13,11 +21,14 @@ import * as LocalizationKeys from './landing-utils';
 	selector: 'app-landing',
 	imports: [ItemOverviewComponent, CarouselComponent],
 	templateUrl: './landing.html',
-	styleUrl: './landing.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './landing.scss',
 })
 export class LandingComponent {
 	readonly #localizationService: LocalizationService = inject(LocalizationService);
-	protected readonly specialDiscountsTitleText: Signal<string> = computed(() => this.#localizationService.getValue(LocalizationKeys.SPECIAL_DISCOUNTS_TITLE_KEY));
+	protected readonly specialDiscountsTitleText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(LocalizationKeys.SPECIAL_DISCOUNTS_TITLE_KEY),
+	);
 
 	readonly #itemService: ItemService = inject(ItemService);
 	protected readonly specialItemDiscountData: WritableSignal<ItemOverviewData[]> = signal([]);
@@ -40,9 +51,9 @@ export class LandingComponent {
 
 			const itemOverviewDataList: ItemOverviewData[] = [];
 			for (const item of randomSublist) {
-				const itemOverviewData: ItemOverviewData = new ItemOverviewDataBuilder()//
-					.setItem(item)//
-					.setDiscount(drawRandomSublist(possibleDiscounts, 1)[0])//
+				const itemOverviewData: ItemOverviewData = new ItemOverviewDataBuilder() //
+					.setItem(item) //
+					.setDiscount(drawRandomSublist(possibleDiscounts, 1)[0]) //
 					.build();
 				itemOverviewDataList.push(itemOverviewData);
 			}

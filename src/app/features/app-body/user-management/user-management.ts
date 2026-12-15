@@ -1,4 +1,13 @@
-import { Component, computed, effect, inject, signal, Signal, WritableSignal } from '@angular/core';
+import {
+	Component,
+	computed,
+	effect,
+	inject,
+	signal,
+	Signal,
+	WritableSignal,
+	ChangeDetectionStrategy,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
@@ -20,7 +29,11 @@ import { Table } from '@ui/table/interface/table';
 import { TableCellContext } from '@ui/table/interface/table-cell-context';
 import { NgMatTableComponent } from '@ui/table/ng-mat-table/ng-mat-table';
 import { UserManagementEditorDialogData } from './user-editor-dialog/user-editor-dialog-data';
-import { ACTIONS, extractUserValue, userManagementColumnDescriptions } from './user-management-column-descriptions';
+import {
+	ACTIONS,
+	extractUserValue,
+	userManagementColumnDescriptions,
+} from './user-management-column-descriptions';
 import { UserManagementTableAction } from './user-management-table-action';
 import * as Keys from './user-management-utils';
 
@@ -28,7 +41,8 @@ import * as Keys from './user-management-utils';
 	selector: 'app-user-management',
 	imports: [NgMatTableComponent, MatButtonModule, MatIconModule, MatPaginatorModule],
 	templateUrl: './user-management.html',
-	styleUrl: './user-management.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './user-management.scss',
 })
 export class UserManagementComponent {
 	readonly #userService: UserService = inject(UserService);
@@ -36,10 +50,10 @@ export class UserManagementComponent {
 
 	readonly #localizationService: LocalizationService = inject(LocalizationService);
 	protected readonly createUserText: Signal<string> = computed(() =>
-		this.#localizationService.getValue(Keys.CREATE_USER_KEY)
+		this.#localizationService.getValue(Keys.CREATE_USER_KEY),
 	);
 	protected readonly refreshText: Signal<string> = computed(() =>
-		this.#localizationService.getValue(Keys.REFRESH_KEY)
+		this.#localizationService.getValue(Keys.REFRESH_KEY),
 	);
 
 	protected readonly table: Table = new DefaultTable(
@@ -48,7 +62,7 @@ export class UserManagementComponent {
 				that has a list of user instead of the default tabel model's data matrix.
 			*/
 		new DefaultTableModel(userManagementColumnDescriptions),
-		new DefaultTableColumnModel(userManagementColumnDescriptions)
+		new DefaultTableColumnModel(userManagementColumnDescriptions),
 	);
 
 	readonly #page: WritableSignal<Page<User> | undefined> = signal(undefined);
@@ -57,7 +71,7 @@ export class UserManagementComponent {
 	protected readonly pageSize: WritableSignal<number> = signal(20);
 
 	protected readonly totalUsers = computed(
-		() => this.#page()?.getPageMetaData().getTotalElements() ?? 0
+		() => this.#page()?.getPageMetaData().getTotalElements() ?? 0,
 	);
 
 	public constructor() {
@@ -88,17 +102,19 @@ export class UserManagementComponent {
 		this.table.getTableModel().addRow(row);
 	}
 
-	#createActionCallbackMap(user: User): Map<UserManagementTableAction, Consumer<TableCellContext>> {
+	#createActionCallbackMap(
+		user: User,
+	): Map<UserManagementTableAction, Consumer<TableCellContext>> {
 		const map: Map<UserManagementTableAction, Consumer<TableCellContext>> = new Map<
 			UserManagementTableAction,
 			Consumer<TableCellContext>
 		>();
 
 		map.set(UserManagementTableAction.MODIFY, (tableCellContext) =>
-			this.#modify(tableCellContext, user)
+			this.#modify(tableCellContext, user),
 		);
 		map.set(UserManagementTableAction.DELETE, (tableCellContext) =>
-			this.#delete(tableCellContext, user)
+			this.#delete(tableCellContext, user),
 		);
 
 		return map;
@@ -110,7 +126,10 @@ export class UserManagementComponent {
 	}
 
 	protected async add(): Promise<void> {
-		const userToCreate: User | undefined = await this.#showDialog(Keys.CREATE_USER_TITLE_KEY, undefined);
+		const userToCreate: User | undefined = await this.#showDialog(
+			Keys.CREATE_USER_TITLE_KEY,
+			undefined,
+		);
 		if (userToCreate) {
 			this.#userService.createUser(userToCreate).then((createdUser: User) => this.refresh());
 		}
@@ -119,17 +138,24 @@ export class UserManagementComponent {
 	async #showDialog(title: string, user: User | undefined): Promise<User | undefined> {
 		const dialogData: UserManagementEditorDialogData = new UserManagementEditorDialogData(
 			user,
-			title
+			title,
 		);
 		const dialogConfiguration: DialogConfig<UserManagementEditorDialogData, User> =
-			new DialogConfig<UserManagementEditorDialogData, User>(dialogData, GeneralDialogComponent);
-		const dialogReference: DialogReference<User> = this.#dialogService.open(dialogConfiguration);
+			new DialogConfig<UserManagementEditorDialogData, User>(
+				dialogData,
+				GeneralDialogComponent,
+			);
+		const dialogReference: DialogReference<User> =
+			this.#dialogService.open(dialogConfiguration);
 
 		return await dialogReference.getResult();
 	}
 
 	async #modify(tableCellContext: TableCellContext, user: User): Promise<void> {
-		const userToModify: User | undefined = await this.#showDialog(Keys.MODIFY_USER_TITLE_KEY, user);
+		const userToModify: User | undefined = await this.#showDialog(
+			Keys.MODIFY_USER_TITLE_KEY,
+			user,
+		);
 		if (userToModify) {
 			// TODO Performance: Simply use the resulting user and update the table instead of reloading the whole page.
 			this.#userService.modifyUser(userToModify).then((modifiedUser: User) => this.refresh());
@@ -139,7 +165,7 @@ export class UserManagementComponent {
 	async #delete(tableCellContext: TableCellContext, user: User): Promise<void> {
 		const dialogReference: DialogReference<MessageDialogResult> = openWarningDialog(
 			this.#dialogService,
-			'Really delete user?'
+			'Really delete user?',
 		);
 		const result: MessageDialogResult | undefined = await dialogReference.getResult();
 		if (result === MessageDialogResult.CONFIRM) {

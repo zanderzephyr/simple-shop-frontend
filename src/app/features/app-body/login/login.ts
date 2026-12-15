@@ -1,4 +1,12 @@
-import { Component, computed, inject, signal, Signal, WritableSignal } from '@angular/core';
+import {
+	Component,
+	computed,
+	inject,
+	signal,
+	Signal,
+	WritableSignal,
+	ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormBuilder, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -20,7 +28,8 @@ interface LoginFormShape {
 	selector: 'app-login',
 	imports: [MatButtonModule, MatFormFieldModule, MatInputModule, ReactiveFormsModule],
 	templateUrl: './login.html',
-	styleUrl: './login.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './login.scss',
 })
 export class LoginComponent {
 	readonly #router: Router = inject(Router);
@@ -29,17 +38,31 @@ export class LoginComponent {
 	readonly #formBuilder: FormBuilder = inject(FormBuilder);
 
 	readonly #localizationService: LocalizationService = inject(LocalizationService);
-	protected readonly discardText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.DISCARD_FIELD_KEY));
-	protected readonly loginText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.LOGIN_FIELD_KEY));
-	readonly #loginFailedText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.LOGIN_FAILED_KEY));
-	protected readonly passwordText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.PASSWORD_FIELD_KEY));
-	protected readonly passwordErrorText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.PASSWORD_FIELD_ERROR_KEY));
-	protected readonly usernameText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.USERNAME_FIELD_KEY));
-	protected readonly usernameErrorText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.USERNAME_FIELD_ERROR_KEY));
+	protected readonly discardText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.DISCARD_FIELD_KEY),
+	);
+	protected readonly loginText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.LOGIN_FIELD_KEY),
+	);
+	readonly #loginFailedText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.LOGIN_FAILED_KEY),
+	);
+	protected readonly passwordText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.PASSWORD_FIELD_KEY),
+	);
+	protected readonly passwordErrorText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.PASSWORD_FIELD_ERROR_KEY),
+	);
+	protected readonly usernameText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.USERNAME_FIELD_KEY),
+	);
+	protected readonly usernameErrorText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.USERNAME_FIELD_ERROR_KEY),
+	);
 
 	protected readonly loginForm = this.#formBuilder.group({
 		username: [null, [Validators.required]],
-		password: [null, [Validators.required]]
+		password: [null, [Validators.required]],
 	});
 
 	protected readonly isSubmitted: WritableSignal<boolean> = signal(false);

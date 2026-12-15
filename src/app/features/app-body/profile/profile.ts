@@ -1,10 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
 	selector: 'app-profile',
 	imports: [],
 	templateUrl: './profile.html',
-	styleUrl: './profile.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './profile.scss',
 })
-export class ProfileComponent {
-}
+export class ProfileComponent {}

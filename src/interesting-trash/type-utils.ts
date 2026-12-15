@@ -6,7 +6,14 @@
  It seems odd to be the first ever to tackle this issue.
 */
 
-import { Component, Directive, input, InputSignal, Type } from '@angular/core';
+import {
+	Component,
+	Directive,
+	input,
+	InputSignal,
+	Type,
+	ChangeDetectionStrategy,
+} from '@angular/core';
 
 // Defines the possible categories of types in JS/TS
 export type TypeToken =
@@ -36,58 +43,58 @@ export interface RuntimeType<T> {
 const stringType: RuntimeType<string> = Object.freeze({
 	type: 'primitive',
 	name: 'string',
-	is: (v: unknown): v is string => typeof v === 'string'
+	is: (v: unknown): v is string => typeof v === 'string',
 });
 
 // Take care: NaN is also a number in JS, so we accept it as well.
 const numberType: RuntimeType<number> = Object.freeze({
 	type: 'primitive',
 	name: 'number',
-	is: (v: unknown): v is number => typeof v === 'number'
+	is: (v: unknown): v is number => typeof v === 'number',
 });
 
 const booleanType: RuntimeType<boolean> = Object.freeze({
 	type: 'primitive',
 	name: 'boolean',
-	is: (v: unknown): v is boolean => typeof v === 'boolean'
+	is: (v: unknown): v is boolean => typeof v === 'boolean',
 });
 
 const dateType: RuntimeType<Date> = Object.freeze({
 	type: 'primitive',
 	name: 'date',
 	// Ensures it's a valid, parseable date
-	is: (v: unknown): v is Date => v instanceof Date && !isNaN(v.getTime())
+	is: (v: unknown): v is Date => v instanceof Date && !isNaN(v.getTime()),
 });
 const bigintType: RuntimeType<bigint> = Object.freeze({
 	type: 'primitive',
 	name: 'bigint',
-	is: (v: unknown): v is bigint => typeof v === 'bigint'
+	is: (v: unknown): v is bigint => typeof v === 'bigint',
 });
 const undefinedType: RuntimeType<undefined> = Object.freeze({
 	type: 'primitive',
 	name: 'undefined',
-	is: (v: unknown): v is undefined => typeof v === 'undefined'
+	is: (v: unknown): v is undefined => typeof v === 'undefined',
 });
 const nullType: RuntimeType<null> = Object.freeze({
 	type: 'primitive',
 	name: 'null',
-	is: (v: unknown): v is null => v === null
+	is: (v: unknown): v is null => v === null,
 });
 const symbolType: RuntimeType<symbol> = Object.freeze({
 	type: 'primitive',
 	name: 'symbol',
-	is: (v: unknown): v is symbol => typeof v === 'symbol'
+	is: (v: unknown): v is symbol => typeof v === 'symbol',
 });
 const voidType: RuntimeType<void> = Object.freeze({
 	type: 'primitive',
 	name: 'void',
 	// In JS, runtime void is always undefined
-	is: (v: unknown): v is void => typeof v === 'undefined'
+	is: (v: unknown): v is void => typeof v === 'undefined',
 });
 const unknownType: RuntimeType<unknown> = Object.freeze({
 	type: 'unknown',
 	name: 'unknown',
-	is: (v: unknown): v is unknown => true
+	is: (v: unknown): v is unknown => true,
 });
 
 // Universal Collections (Solves the array/list problem cleanly)
@@ -95,14 +102,14 @@ function arrayOf<E>(elementType: RuntimeType<E>): RuntimeType<E[]> {
 	return Object.freeze({
 		type: 'array',
 		name: elementType.name + '[]',
-		is: (v: unknown): v is E[] => Array.isArray(v) && v.every((item) => elementType.is(item))
+		is: (v: unknown): v is E[] => Array.isArray(v) && v.every((item) => elementType.is(item)),
 	});
 }
 
 // Custom Shapes / Interfaces / Plain Objects (classes are not required in JS/TS)
 function objectOf<S extends Record<string, RuntimeType<any>>>(
 	name: string,
-	shape: S
+	shape: S,
 ): RuntimeType<{ [K in keyof S]: S[K] extends RuntimeType<infer U> ? U : never }> {
 	type InferredType = { [K in keyof S]: S[K] extends RuntimeType<infer U> ? U : never };
 
@@ -115,7 +122,7 @@ function objectOf<S extends Record<string, RuntimeType<any>>>(
 			}
 			const obj = v as Record<string, unknown>;
 			return Object.keys(shape).every((key) => shape[key].is(obj[key]));
-		}
+		},
 	});
 }
 
@@ -124,7 +131,7 @@ function classOf<C>(constructor: new (...args: any[]) => C): RuntimeType<C> {
 	return Object.freeze({
 		type: 'class',
 		name: constructor.name,
-		is: (v: unknown): v is C => v instanceof constructor
+		is: (v: unknown): v is C => v instanceof constructor,
 	});
 }
 
@@ -135,7 +142,7 @@ function unionOf<T extends any[]>(
 	return Object.freeze({
 		type: 'union',
 		name: elementTypes.map((t) => t.name).join(' | '),
-		is: (v: unknown): v is T[number] => elementTypes.some((elementType) => elementType.is(v))
+		is: (v: unknown): v is T[number] => elementTypes.some((elementType) => elementType.is(v)),
 	});
 }
 
@@ -144,7 +151,7 @@ function nullableOf<E>(elementType: RuntimeType<E>): RuntimeType<E | null> {
 	return Object.freeze({
 		type: 'union',
 		name: elementType.name + ' | null',
-		is: (v: unknown): v is E | null => v === null || elementType.is(v)
+		is: (v: unknown): v is E | null => v === null || elementType.is(v),
 	});
 }
 
@@ -153,21 +160,21 @@ function optionalOf<E>(elementType: RuntimeType<E>): RuntimeType<E | undefined> 
 	return Object.freeze({
 		type: 'union',
 		name: elementType.name + ' | undefined',
-		is: (v: unknown): v is E | undefined => v === undefined || elementType.is(v)
+		is: (v: unknown): v is E | undefined => v === undefined || elementType.is(v),
 	});
 }
 
 const functionType: RuntimeType<Function> = Object.freeze({
 	type: 'function',
 	name: 'Function',
-	is: (v: unknown): v is Function => typeof v === 'function'
+	is: (v: unknown): v is Function => typeof v === 'function',
 });
 
 function literalOf<V extends string | number | boolean>(value: V): RuntimeType<V> {
 	return Object.freeze({
 		type: 'primitive',
 		name: typeof value === 'string' ? '"' + value + '"' : String(value),
-		is: (v: unknown): v is V => v === value
+		is: (v: unknown): v is V => v === value,
 	});
 }
 
@@ -190,7 +197,7 @@ export const Types = Object.freeze({
 	unionOf,
 	nullableOf,
 	optionalOf,
-	literalOf
+	literalOf,
 });
 
 export class TypeAndValue<T> {
@@ -233,13 +240,17 @@ export class TypeUnknownConverter<T> {
 			actualType = 'Array';
 		}
 		// Catch empty/null prototype objects explicitly
-		else if (rawData && typeof rawData === 'object' && Object.getPrototypeOf(rawData) === null) {
+		else if (
+			rawData &&
+			typeof rawData === 'object' &&
+			Object.getPrototypeOf(rawData) === null
+		) {
 			actualType = 'Object (null prototype)';
 		} else if (rawData.constructor?.name) {
 			actualType = rawData.constructor.name;
 		}
 		throw new Error(
-			'Type validation failed. Expected ' + this.#typeToken.name + ', got ' + actualType
+			'Type validation failed. Expected ' + this.#typeToken.name + ', got ' + actualType,
 		);
 	}
 }
@@ -286,7 +297,8 @@ abstract class SomeComponentParent<T, TYPE extends RuntimeType<T> = RuntimeType<
 @Component({
 	selector: 'app-a-child',
 	imports: [],
-	template: '<p>a-child works!</p>'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	template: '<p>a-child works!</p>',
 })
 class AChild extends SomeComponentParent<string> {
 	public constructor() {

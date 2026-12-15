@@ -1,4 +1,13 @@
-import { Component, computed, effect, inject, signal, Signal, WritableSignal } from '@angular/core';
+import {
+	Component,
+	computed,
+	effect,
+	inject,
+	signal,
+	Signal,
+	WritableSignal,
+	ChangeDetectionStrategy,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
@@ -20,7 +29,11 @@ import { DefaultTableModel } from '@ui/table/default/default-table-model';
 import { Table } from '@ui/table/interface/table';
 import { TableCellContext } from '@ui/table/interface/table-cell-context';
 import { NgMatTableComponent } from '@ui/table/ng-mat-table/ng-mat-table';
-import { ACTIONS, extractItemValue, inventoryColumnDescriptions } from './inventory-column-descriptions';
+import {
+	ACTIONS,
+	extractItemValue,
+	inventoryColumnDescriptions,
+} from './inventory-column-descriptions';
 import { InventoryTableAction } from './inventory-table-action';
 import * as Keys from './inventory-utils';
 import { ItemEditorDialogData } from './item-editor-dialog/item-editor-dialog-data';
@@ -29,15 +42,20 @@ import { ItemEditorDialogData } from './item-editor-dialog/item-editor-dialog-da
 	selector: 'app-inventory',
 	imports: [NgMatTableComponent, MatButtonModule, MatIconModule, MatPaginatorModule],
 	templateUrl: './inventory.html',
-	styleUrl: './inventory.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './inventory.scss',
 })
 export class InventoryComponent {
 	readonly #itemService: ItemService = inject(ItemService);
 	readonly #dialogService: DialogService = inject(DialogService);
 
 	readonly #localizationService: LocalizationService = inject(LocalizationService);
-	protected readonly refreshText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.REFRESH_KEY));
-	protected readonly createItemText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.CREATE_ITEM_KEY));
+	protected readonly refreshText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.REFRESH_KEY),
+	);
+	protected readonly createItemText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.CREATE_ITEM_KEY),
+	);
 
 	protected readonly table: Table = new DefaultTable(
 		/*
@@ -45,7 +63,7 @@ export class InventoryComponent {
 				that has a list of items instead of the default tabel model's data matrix.
 			*/
 		new DefaultTableModel(inventoryColumnDescriptions),
-		new DefaultTableColumnModel(inventoryColumnDescriptions)
+		new DefaultTableColumnModel(inventoryColumnDescriptions),
 	);
 
 	readonly #page: WritableSignal<Page<Item> | undefined> = signal(undefined);
@@ -54,7 +72,7 @@ export class InventoryComponent {
 	protected readonly pageSize: WritableSignal<number> = signal(20);
 
 	protected readonly totalItems = computed(
-		() => this.#page()?.getPageMetaData().getTotalElements() ?? 0
+		() => this.#page()?.getPageMetaData().getTotalElements() ?? 0,
 	);
 
 	public constructor() {
@@ -92,13 +110,13 @@ export class InventoryComponent {
 		>();
 
 		map.set(InventoryTableAction.MODIFY, (tableCellContext) =>
-			this.#modify(tableCellContext, item)
+			this.#modify(tableCellContext, item),
 		);
 		map.set(InventoryTableAction.DELETE, (tableCellContext) =>
-			this.#delete(tableCellContext, item)
+			this.#delete(tableCellContext, item),
 		);
 		map.set(InventoryTableAction.MANAGE_IMAGES, (tableCellContext) =>
-			this.#manageImages(tableCellContext, item)
+			this.#manageImages(tableCellContext, item),
 		);
 
 		return map;
@@ -110,7 +128,10 @@ export class InventoryComponent {
 	}
 
 	protected async add(): Promise<void> {
-		const itemToCreate: Item | undefined = await this.#showItemEditorDialog(Keys.CREATE_ITEM_TITLE_KEY, undefined);
+		const itemToCreate: Item | undefined = await this.#showItemEditorDialog(
+			Keys.CREATE_ITEM_TITLE_KEY,
+			undefined,
+		);
 		if (itemToCreate) {
 			this.#itemService.createItem(itemToCreate).then((createdItem: Item) => this.refresh());
 		}
@@ -122,13 +143,17 @@ export class InventoryComponent {
 			ItemEditorDialogData,
 			Item
 		>(dialogData, GeneralDialogComponent);
-		const dialogReference: DialogReference<Item> = this.#dialogService.open(dialogConfiguration);
+		const dialogReference: DialogReference<Item> =
+			this.#dialogService.open(dialogConfiguration);
 
 		return await dialogReference.getResult();
 	}
 
 	async #modify(tableCellContext: TableCellContext, item: Item): Promise<void> {
-		const itemToModify: Item | undefined = await this.#showItemEditorDialog(Keys.MODIFY_ITEM_TITLE_KEY, item);
+		const itemToModify: Item | undefined = await this.#showItemEditorDialog(
+			Keys.MODIFY_ITEM_TITLE_KEY,
+			item,
+		);
 		if (itemToModify) {
 			// TODO Performance: Simply use the resulting item and update the table instead of reloading the whole page.
 			this.#itemService.modifyItem(itemToModify).then((modifiedItem: Item) => this.refresh());
@@ -138,7 +163,7 @@ export class InventoryComponent {
 	async #delete(tableCellContext: TableCellContext, item: Item): Promise<void> {
 		const dialogReference: DialogReference<MessageDialogResult> = openWarningDialog(
 			this.#dialogService,
-			'Really delete item?'
+			'Really delete item?',
 		);
 		const result: MessageDialogResult | undefined = await dialogReference.getResult();
 		if (result === MessageDialogResult.CONFIRM) {
@@ -156,7 +181,8 @@ export class InventoryComponent {
 			ItemImageDialogData,
 			void
 		>(dialogData, GeneralDialogComponent);
-		const dialogReference: DialogReference<void> = this.#dialogService.open(dialogConfiguration);
+		const dialogReference: DialogReference<void> =
+			this.#dialogService.open(dialogConfiguration);
 
 		return await dialogReference.getResult();
 	}

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 /*
  * TODO Request health state from backend every x seconds and automatically
@@ -13,7 +13,8 @@ import { Component } from '@angular/core';
 	selector: 'app-outage',
 	imports: [],
 	templateUrl: './outage.html',
-	styleUrl: './outage.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './outage.scss',
 })
 export class OutageComponent {
 	public constructor() {

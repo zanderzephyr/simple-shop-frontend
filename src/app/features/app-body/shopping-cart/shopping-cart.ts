@@ -1,10 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
 	selector: 'app-shopping-cart',
 	imports: [],
 	templateUrl: './shopping-cart.html',
-	styleUrl: './shopping-cart.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './shopping-cart.scss',
 })
-export class ShoppingCartComponent {
-}
+export class ShoppingCartComponent {}

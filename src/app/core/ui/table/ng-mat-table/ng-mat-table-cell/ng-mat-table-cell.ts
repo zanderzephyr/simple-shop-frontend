@@ -7,7 +7,8 @@ import {
 	Signal,
 	Type,
 	viewChild,
-	ViewContainerRef
+	ViewContainerRef,
+	ChangeDetectionStrategy,
 } from '@angular/core';
 import { IllegalArgumentError } from '@core/utils/common-errors';
 import { DefaultRendererComponent } from '@ui/renderer/default-renderer';
@@ -27,7 +28,8 @@ import { TableColumn } from '@ui/table/interface/table-column';
 	selector: 'app-ng-mat-table-cell',
 	imports: [],
 	templateUrl: './ng-mat-table-cell.html',
-	styleUrl: './ng-mat-table-cell.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './ng-mat-table-cell.scss',
 })
 export class NgMatTableCellComponent {
 	public readonly table: InputSignal<Table> = input.required<Table>();
@@ -38,7 +40,7 @@ export class NgMatTableCellComponent {
 				throw new IllegalArgumentError('Column view index is out of range: ' + value);
 			}
 			return value;
-		}
+		},
 	});
 
 	public readonly rowViewIndex: InputSignal<number> = input.required<number, number>({
@@ -47,12 +49,12 @@ export class NgMatTableCellComponent {
 				throw new IllegalArgumentError('Row view index is out of range: ' + value);
 			}
 			return value;
-		}
+		},
 	});
 
 	// TODO Maybe replace "content" with a unique string in the app, to prevent duplicates?
 	readonly content: Signal<ViewContainerRef | undefined> = viewChild('content', {
-		read: ViewContainerRef
+		read: ViewContainerRef,
 	});
 
 	// Keep a local reference to the active dynamic component instance
@@ -65,9 +67,9 @@ export class NgMatTableCellComponent {
 	#init(): void {
 		effect(() => {
 			// Immediately execute the signals to register the effect properly.
-			const column: TableColumn<unknown> = this.table().getTableColumnModel().getTableColumns()()[
-				this.columnViewIndex()
-				];
+			const column: TableColumn<unknown> = this.table()
+				.getTableColumnModel()
+				.getTableColumns()()[this.columnViewIndex()];
 
 			let viewContainer: ViewContainerRef | undefined = this.content();
 			if (viewContainer === undefined) {
@@ -77,7 +79,10 @@ export class NgMatTableCellComponent {
 			// TODO Properly recognize if we should choose the renderer or the editor.
 
 			const type: Type<Renderer<unknown>> = column.getRendererType();
-			if (this.#currentComponentRef === undefined || this.#currentComponentRef.componentType !== type) {
+			if (
+				this.#currentComponentRef === undefined ||
+				this.#currentComponentRef.componentType !== type
+			) {
 				this.#clearComponent();
 				this.#currentComponentRef = viewContainer.createComponent(type);
 			}
@@ -95,7 +100,10 @@ export class NgMatTableCellComponent {
 					.build();
 				this.#currentComponentRef.setInput('context', cellContext);
 			} else if (this.#currentComponentRef.instance instanceof DefaultRendererComponent) {
-				const value: unknown = this.table().getValueAt(this.columnViewIndex(), this.rowViewIndex());
+				const value: unknown = this.table().getValueAt(
+					this.columnViewIndex(),
+					this.rowViewIndex(),
+				);
 				this.#currentComponentRef.setInput('valueInput', value);
 			}
 		});

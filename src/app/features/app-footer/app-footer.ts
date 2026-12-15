@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
 	selector: 'app-footer',
 	imports: [],
 	templateUrl: './app-footer.html',
-	styleUrl: './app-footer.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './app-footer.scss',
 })
 export class AppFooterComponent {
 	constructor() {

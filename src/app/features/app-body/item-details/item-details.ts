@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
 	selector: 'app-item-details',
 	imports: [],
 	templateUrl: './item-details.html',
-	styleUrl: './item-details.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './item-details.scss',
 })
 export class ItemDetailsComponent {
 	public constructor() {

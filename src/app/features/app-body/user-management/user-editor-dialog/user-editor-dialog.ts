@@ -1,11 +1,19 @@
-import { Component, computed, inject, signal, Signal, WritableSignal } from '@angular/core';
+import {
+	Component,
+	computed,
+	inject,
+	signal,
+	Signal,
+	WritableSignal,
+	ChangeDetectionStrategy,
+} from '@angular/core';
 import {
 	AbstractControl,
 	FormBuilder,
 	FormGroupDirective,
 	ReactiveFormsModule,
 	ValidationErrors,
-	Validators
+	Validators,
 } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -36,41 +44,74 @@ interface UserShape {
 	selector: 'app-user-editor-dialog',
 	imports: [MatFormFieldModule, MatInputModule, ReactiveFormsModule, MatSelectModule],
 	templateUrl: './user-editor-dialog.html',
-	styleUrl: './user-editor-dialog.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './user-editor-dialog.scss',
 })
 export class UserEditorDialogComponent extends GeneralDialogContentComponent<
 	UserManagementEditorDialogData,
 	User
 > {
 	readonly #localizationService: LocalizationService = inject(LocalizationService);
-	protected readonly emailText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.EMAIL_KEY));
-	protected readonly emailErrorText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.EMAIL_ERROR_KEY));
-	protected readonly firstNameText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.FIRST_NAME_KEY));
-	protected readonly firstNameErrorText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.FIRST_NAME_ERROR_KEY));
-	protected readonly lastNameText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.LAST_NAME_KEY));
-	protected readonly lastNameErrorText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.LAST_NAME_ERROR_KEY));
-	protected readonly middleNamesText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.MIDDLE_NAMES_KEY));
-	protected readonly middleNamesErrorText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.MIDDLE_NAMES_ERROR_KEY));
-	protected readonly passwordText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.PASSWORD_KEY));
-	protected readonly passwordErrorText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.PASSWORD_ERROR_KEY));
-	protected readonly passwordConfirmationText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.PASSWORD_CONFIRMATION_KEY));
-	protected readonly passwordConfirmationErrorText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.PASSWORD_CONFIRMATION_ERROR_KEY));
-	protected readonly usernameText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.USERNAME_KEY));
-	protected readonly usernameErrorText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.USERNAME_ERROR_KEY));
-	protected readonly userTypeText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.USER_TYPE_KEY));
-	protected readonly userTypeErrorText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.USER_TYPE_ERROR_KEY));
+	protected readonly emailText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.EMAIL_KEY),
+	);
+	protected readonly emailErrorText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.EMAIL_ERROR_KEY),
+	);
+	protected readonly firstNameText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.FIRST_NAME_KEY),
+	);
+	protected readonly firstNameErrorText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.FIRST_NAME_ERROR_KEY),
+	);
+	protected readonly lastNameText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.LAST_NAME_KEY),
+	);
+	protected readonly lastNameErrorText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.LAST_NAME_ERROR_KEY),
+	);
+	protected readonly middleNamesText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.MIDDLE_NAMES_KEY),
+	);
+	protected readonly middleNamesErrorText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.MIDDLE_NAMES_ERROR_KEY),
+	);
+	protected readonly passwordText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.PASSWORD_KEY),
+	);
+	protected readonly passwordErrorText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.PASSWORD_ERROR_KEY),
+	);
+	protected readonly passwordConfirmationText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.PASSWORD_CONFIRMATION_KEY),
+	);
+	protected readonly passwordConfirmationErrorText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.PASSWORD_CONFIRMATION_ERROR_KEY),
+	);
+	protected readonly usernameText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.USERNAME_KEY),
+	);
+	protected readonly usernameErrorText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.USERNAME_ERROR_KEY),
+	);
+	protected readonly userTypeText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.USER_TYPE_KEY),
+	);
+	protected readonly userTypeErrorText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.USER_TYPE_ERROR_KEY),
+	);
 
-	protected readonly localizedUserTypes: Signal<
-		readonly LocalizedObject<UserType>[]
-	> = computed(() => {
-		const userTypes: UserType[] = Object.values(UserType);
-		const options: LocalizedObject<UserType>[] = userTypes.map((t) => {
-			const localizationKey: string = Keys.USER_TYPE_ENUM_KEY + t.id.toLowerCase();
-			const label: string = this.#localizationService.getValue(localizationKey);
-			return { object: t, localizedLabel: label };
-		});
-		return Object.freeze(options);
-	});
+	protected readonly localizedUserTypes: Signal<readonly LocalizedObject<UserType>[]> = computed(
+		() => {
+			const userTypes: UserType[] = Object.values(UserType);
+			const options: LocalizedObject<UserType>[] = userTypes.map((t) => {
+				const localizationKey: string = Keys.USER_TYPE_ENUM_KEY + t.id.toLowerCase();
+				const label: string = this.#localizationService.getValue(localizationKey);
+				return { object: t, localizedLabel: label };
+			});
+			return Object.freeze(options);
+		},
+	);
 
 	readonly #formBuilder: FormBuilder = inject(FormBuilder);
 
@@ -80,31 +121,31 @@ export class UserEditorDialogComponent extends GeneralDialogContentComponent<
 		{
 			username: [
 				this.#initialUser?.getUsername() ?? null,
-				[Validators.required, Validators.maxLength(30)]
+				[Validators.required, Validators.maxLength(30)],
 			],
 			firstName: [
 				this.#initialUser?.getFirstName() ?? null,
-				[Validators.required, Validators.maxLength(30)]
+				[Validators.required, Validators.maxLength(30)],
 			],
 			middleNames: [
 				this.#initialUser?.getMiddleNames()?.join(' ') ?? null,
-				[Validators.maxLength(100)]
+				[Validators.maxLength(100)],
 			],
 			lastName: [
 				this.#initialUser?.getLastName() ?? null,
-				[Validators.required, Validators.maxLength(30)]
+				[Validators.required, Validators.maxLength(30)],
 			],
 			email: [
 				this.#initialUser?.getEmail() ?? null,
-				[Validators.required, Validators.maxLength(254), Validators.email]
+				[Validators.required, Validators.maxLength(254), Validators.email],
 			],
 			userType: [this.#initialUser?.getUserType() ?? null, [Validators.required]],
 			password: [null, this.#initialUser ? [] : [Validators.required]],
-			passwordConfirmation: [null, this.#initialUser ? [] : [Validators.required]]
+			passwordConfirmation: [null, this.#initialUser ? [] : [Validators.required]],
 		},
 		{
-			validators: this.#validatePasswordConfirmation
-		}
+			validators: this.#validatePasswordConfirmation,
+		},
 	);
 
 	protected readonly isSubmitted: WritableSignal<boolean> = signal(false);
@@ -119,15 +160,17 @@ export class UserEditorDialogComponent extends GeneralDialogContentComponent<
 	#validatePasswordConfirmation(group: AbstractControl): ValidationErrors | null {
 		const passwordControl: AbstractControl | null = group.get('password');
 		const password: string | undefined = passwordControl?.value;
-		const passwordConfirmationControl: AbstractControl | null = group.get('passwordConfirmation');
+		const passwordConfirmationControl: AbstractControl | null =
+			group.get('passwordConfirmation');
 		const passwordConfirmation: string | undefined = passwordConfirmationControl?.value;
 
-		const currentErrors: ValidationErrors | null | undefined = passwordConfirmationControl?.errors;
+		const currentErrors: ValidationErrors | null | undefined =
+			passwordConfirmationControl?.errors;
 
 		if (password !== passwordConfirmation) {
 			const error = { passwordMismatch: true };
 			passwordConfirmationControl?.setErrors(
-				currentErrors ? { ...currentErrors, passwordMismatch: true } : error
+				currentErrors ? { ...currentErrors, passwordMismatch: true } : error,
 			);
 			return error;
 		}
@@ -152,7 +195,7 @@ export class UserEditorDialogComponent extends GeneralDialogContentComponent<
 			email: this.#initialUser?.getEmail() ?? null,
 			userType: this.#initialUser?.getUserType() ?? null,
 			password: null,
-			passwordConfirmation: null
+			passwordConfirmation: null,
 		});
 	}
 
@@ -175,7 +218,7 @@ export class UserEditorDialogComponent extends GeneralDialogContentComponent<
 			.setMiddleNames(
 				userShape.middleNames && !isBlank(userShape.middleNames)
 					? userShape.middleNames.trim().split(' ')
-					: undefined
+					: undefined,
 			) //
 			.setLastName(userShape.lastName!.trim()) //
 			.setEmail(userShape.email!.trim()) //
@@ -183,7 +226,7 @@ export class UserEditorDialogComponent extends GeneralDialogContentComponent<
 			.setPasswordHash(
 				userShape.password && !isBlank(userShape.password)
 					? generateSha256Hash(userShape.password.trim())
-					: undefined
+					: undefined,
 			);
 
 		if (this.#initialUser) {

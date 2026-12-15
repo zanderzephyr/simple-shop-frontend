@@ -9,7 +9,8 @@ import {
 	Type,
 	viewChild,
 	ViewContainerRef,
-	WritableSignal
+	WritableSignal,
+	ChangeDetectionStrategy,
 } from '@angular/core';
 import { LocalizationService } from '@core/localization/localization-service';
 import { ButtonBarComponent } from '@ui/button-bar/button-bar';
@@ -24,7 +25,8 @@ import { GeneralDialogData } from './general-dialog-data';
 	selector: 'app-general-dialog',
 	imports: [ButtonBarComponent],
 	templateUrl: './general-dialog.html',
-	styleUrl: './general-dialog.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './general-dialog.scss',
 })
 export class GeneralDialogComponent<
 	DATA extends GeneralDialogData<DATA, RESULT, CONTENT>,
@@ -34,11 +36,12 @@ export class GeneralDialogComponent<
 	readonly #localizationService: LocalizationService = inject(LocalizationService);
 
 	public readonly contentChild: Signal<ViewContainerRef | undefined> = viewChild('content', {
-		read: ViewContainerRef
+		read: ViewContainerRef,
 	});
 
 	// Keep a local reference to the active dynamic component instance
-	#contentChildComponentRef: WritableSignal<ComponentRef<CONTENT> | undefined> = signal(undefined);
+	#contentChildComponentRef: WritableSignal<ComponentRef<CONTENT> | undefined> =
+		signal(undefined);
 
 	readonly #buttonConfigurations: Signal<ButtonConfiguration[]> = computed(() => {
 		const componentRef: ComponentRef<CONTENT> | undefined = this.#contentChildComponentRef();
@@ -49,17 +52,16 @@ export class GeneralDialogComponent<
 	});
 
 	protected readonly title: Signal<string> = computed(() => {
-			const t: string = this.getDialogData().getTitle()();
-			return this.#localizationService.getValue(t);
-		}
-	);
+		const t: string = this.getDialogData().getTitle()();
+		return this.#localizationService.getValue(t);
+	});
 
 	protected readonly buttonBarConfiguration: Signal<ButtonBarConfiguration> = computed(() => {
 		const buttonConfigurations: Signal<ButtonConfiguration[]> = this.#buttonConfigurations;
 		const flexDirection: Signal<FlexDirection> = signal(FlexDirection.ROW);
 		return {
 			getButtonConfigurations: () => buttonConfigurations,
-			getFlexDirection: () => flexDirection
+			getFlexDirection: () => flexDirection,
 		};
 	});
 
@@ -78,7 +80,8 @@ export class GeneralDialogComponent<
 
 			// Only do that if the template is already built
 			if (viewContainer !== undefined) {
-				let componentRef: ComponentRef<CONTENT> | undefined = this.#contentChildComponentRef();
+				let componentRef: ComponentRef<CONTENT> | undefined =
+					this.#contentChildComponentRef();
 				if (componentRef === undefined || componentRef.componentType !== type) {
 					this.#clearComponent();
 					this.#contentChildComponentRef.set(viewContainer.createComponent(type));

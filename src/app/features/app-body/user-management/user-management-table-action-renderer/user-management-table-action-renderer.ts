@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Consumer } from '@core/utils/functional-interfaces';
@@ -10,7 +10,8 @@ import { TableCellRendererComponent } from '@ui/table/interface/table-cell-rende
 	selector: 'app-user-management-table-action-renderer',
 	imports: [MatButtonModule, MatIconModule],
 	templateUrl: './user-management-table-action-renderer.html',
-	styleUrl: './user-management-table-action-renderer.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './user-management-table-action-renderer.scss',
 })
 export class UserManagementTableActionRendererComponent extends TableCellRendererComponent<
 	Map<UserManagementTableAction, Consumer<TableCellContext>>

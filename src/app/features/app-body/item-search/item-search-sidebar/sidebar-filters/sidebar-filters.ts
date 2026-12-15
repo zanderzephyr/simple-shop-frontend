@@ -1,4 +1,13 @@
-import { Component, computed, effect, inject, output, OutputEmitterRef, Signal } from '@angular/core';
+import {
+	Component,
+	computed,
+	effect,
+	inject,
+	output,
+	OutputEmitterRef,
+	Signal,
+	ChangeDetectionStrategy,
+} from '@angular/core';
 import { ItemSearchResults } from '@core/item-search-results';
 import { LocalizationService } from '@core/localization/localization-service';
 import { MediaTypeSidebarFilterComponent } from './media-type-sidebar-filter/media-type-sidebar-filter';
@@ -9,12 +18,15 @@ import * as Keys from './sidebar-filters-utils';
 	selector: 'app-sidebar-filters',
 	imports: [MediaTypeSidebarFilterComponent, PriceSidebarFilterComponent],
 	templateUrl: './sidebar-filters.html',
-	styleUrl: './sidebar-filters.scss'
+	changeDetection: ChangeDetectionStrategy.Eager,
+	styleUrl: './sidebar-filters.scss',
 })
 export class SidebarFiltersComponent {
 	readonly #localizationService: LocalizationService = inject(LocalizationService);
 
-	protected readonly filtersTitleText: Signal<string> = computed(() => this.#localizationService.getValue(Keys.FILTERS_TITLE_KEY));
+	protected readonly filtersTitleText: Signal<string> = computed(() =>
+		this.#localizationService.getValue(Keys.FILTERS_TITLE_KEY),
+	);
 
 	/*
 	   This is the Angular way of implementing an obversable pattern.
@@ -30,7 +42,7 @@ export class SidebarFiltersComponent {
 	readonly #itemSearchResults: ItemSearchResults = inject(ItemSearchResults);
 
 	readonly #isVisible: Signal<boolean> = computed(
-		() => this.#itemSearchResults.getSearchResults()().length > 0
+		() => this.#itemSearchResults.getSearchResults()().length > 0,
 	);
 
 	public constructor() {
