@@ -146,7 +146,7 @@ describe('ApiItemService', (): void => {
 		validateItemMapping(expectedCreatedItem, actualCreatedItem);
 	});
 
-	// Testing the error path for one case only, that is enough. The case could be totally made up
+	// Testing the error path for one case only, that is enough. The case could be totally made up -
 	// we just test the right error.
 	it('rejects with InvalidRequestError when the item to create has bad fields (400)', async (): Promise<void> => {
 		const itemBuilder: ItemBuilder = createBasicItemBuilder();
