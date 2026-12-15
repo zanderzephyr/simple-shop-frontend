@@ -15,6 +15,8 @@ export abstract class ItemService {
 	 * The backend will set the technical properties of the item (e.g. the ID field)
 	 * and return the created item.
 	 *
+	 * @throws InvalidRequestError if the passed item doesn't fulfill the requirements.
+	 *
 	 * @returns The created item.
 	 */
 	public abstract createItem(item: Item): Promise<Item>;

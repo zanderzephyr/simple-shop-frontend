@@ -11,7 +11,7 @@ import { Item, ItemBuilder } from '@api/item/model/item';
 import * as ItemDto from '@api/item/dto/item-dto';
 import { parseLocalDateTime } from '@core/utils/data-type-utils';
 import { MediaType } from '@api/item/model/media-type';
-import { ObjectNotFoundError } from '@core/utils/api-errors';
+import { InvalidRequestError, ObjectNotFoundError } from '@core/utils/api-errors';
 import { ItemSerializer } from '@api/item/serializer/item-serializer';
 import {
 	ServiceErrorResponse,
@@ -29,11 +29,20 @@ function createBasicItemBuilder(): ItemBuilder {
 		.setDescription('that is a book you really should read.');
 }
 
-function createTestServiceErrorResponse(): ServiceErrorResponse {
+function createItemNotFoundResponse(): ServiceErrorResponse {
 	return new ServiceErrorResponseBuilder()
 		.setDetail("Didn't find item with ID 42!")
 		.setHttpState(404)
-		.setMessage('Item not found')
+		.setMessage('Item not found!')
+		.setTimestamp(LocalDateTime.now())
+		.build();
+}
+
+function createBadRequestResponse_CreateItemWithId(): ServiceErrorResponse {
+	return new ServiceErrorResponseBuilder()
+		.setDetail('An item to create must not have an ID!')
+		.setHttpState(400)
+		.setMessage('Invalid message!')
 		.setTimestamp(LocalDateTime.now())
 		.build();
 }
@@ -96,7 +105,7 @@ describe('ApiItemService', (): void => {
 		const req: TestRequest = httpTesting.expectOne('/api/items/v1/regular/get-item/42');
 		expect(req.request.method).toBe('GET');
 
-		const serviceErrorResponse: ServiceErrorResponse = createTestServiceErrorResponse();
+		const serviceErrorResponse: ServiceErrorResponse = createItemNotFoundResponse();
 		const options = {
 			status: serviceErrorResponse.getHttpState(),
 			statusText: 'Not Found',
@@ -109,7 +118,62 @@ describe('ApiItemService', (): void => {
 		} catch (error: unknown) {
 			expect(error).toBeInstanceOf(ObjectNotFoundError);
 			expect(error).toMatchObject({
-				message: 'Item not found',
+				message: 'Item not found!',
+			});
+		}
+	});
+
+	it('creates the item and parses the returned DTO', async (): Promise<void> => {
+		const itemBuilder: ItemBuilder = createBasicItemBuilder();
+		const itemToCreate: Item = itemBuilder.build();
+
+		const itemPromise: Promise<Item> = service.createItem(itemToCreate);
+
+		const req: TestRequest = httpTesting.expectOne('/api/items/v1/regular/create-item');
+		expect(req.request.method).toBe('POST');
+		expect(req.request.body).toBe(ItemSerializer.serialize(itemToCreate));
+
+		const expectedCreatedItem: Item = itemBuilder
+			.setId(2n)
+			.setLastChange(LocalDateTime.now())
+			.setLastChangedBy(42n)
+			.setVersion(1n)
+			.build();
+		const expectedCreatedItemDto: ItemDto.ItemDto = ItemSerializer.toDto(expectedCreatedItem);
+		req.flush(expectedCreatedItemDto);
+
+		const actualCreatedItem: Item = await itemPromise;
+		validateItemMapping(expectedCreatedItem, actualCreatedItem);
+	});
+
+	// Testing the error path for one case only, that is enough. The case could be totally made up
+	// we just test the right error.
+	it('rejects with InvalidRequestError when the item to create has bad fields (400)', async (): Promise<void> => {
+		const itemBuilder: ItemBuilder = createBasicItemBuilder();
+		itemBuilder.setId(42n);
+		const itemToCreate: Item = itemBuilder.build();
+
+		const itemPromise: Promise<Item> = service.createItem(itemToCreate);
+
+		const req: TestRequest = httpTesting.expectOne('/api/items/v1/regular/create-item');
+		expect(req.request.method).toBe('POST');
+		expect(req.request.body).toBe(ItemSerializer.serialize(itemToCreate));
+
+		const serviceErrorResponse: ServiceErrorResponse =
+			createBadRequestResponse_CreateItemWithId();
+		const options = {
+			status: serviceErrorResponse.getHttpState(),
+			statusText: 'Bad request',
+		};
+		req.flush(ServiceErrorResponseSerializer.toDto(serviceErrorResponse), options);
+
+		try {
+			await itemPromise;
+			expect.unreachable('Expected createItem to reject');
+		} catch (error: unknown) {
+			expect(error).toBeInstanceOf(InvalidRequestError);
+			expect(error).toMatchObject({
+				message: 'Invalid message!',
 			});
 		}
 	});
