@@ -7,12 +7,16 @@ export class LoginRequestSerializer {
 		throw new UnsupportedOperationError();
 	}
 
-	public static serialize(loginRequest: LoginRequest): string {
-		const loginRequestDto: LoginRequestDto = {
+	public static toDto(loginRequest: LoginRequest): LoginRequestDto {
+		return {
 			username: loginRequest.getUsername(),
 			passwordHash: loginRequest.getPasswordHash(),
-			clientType: loginRequest.getClientType()
+			clientType: loginRequest.getClientType(),
 		};
+	}
+
+	public static serialize(loginRequest: LoginRequest): string {
+		const loginRequestDto: LoginRequestDto = LoginRequestSerializer.toDto(loginRequest);
 
 		return JSON.stringify(loginRequestDto);
 	}

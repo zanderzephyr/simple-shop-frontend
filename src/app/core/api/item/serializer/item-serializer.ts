@@ -9,20 +9,26 @@ export class ItemSerializer {
 		throw new UnsupportedOperationError();
 	}
 
-	public static serialize(item: Item): string {
+	public static toDto(item: Item): ItemDto {
 		const lastChange: LocalDateTime | undefined = item.getLastChange();
 
-		const itemDto: ItemDto = {
+		return {
 			id: item.getId()?.toString(),
 			title: item.getTitle(),
 			mediaType: item.getMediaType().id,
 			stock: item.getStock(),
 			price: item.getPrice(),
 			description: item.getDescription(),
-			lastChange: lastChange ? localDateTimeToString(lastChange, dateTimeFormatter) : undefined,
+			lastChange: lastChange
+				? localDateTimeToString(lastChange, dateTimeFormatter)
+				: undefined,
 			lastChangedBy: item.getLastChangedBy()?.toString(),
-			version: item.getVersion()?.toString()
+			version: item.getVersion()?.toString(),
 		};
+	}
+
+	public static serialize(item: Item): string {
+		const itemDto: ItemDto = ItemSerializer.toDto(item);
 
 		// TODO The replacer argument has a "this:any" parameter. Research how this works. It looks very mysterious /
 		// magical.

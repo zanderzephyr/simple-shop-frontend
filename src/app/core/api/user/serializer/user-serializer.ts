@@ -9,11 +9,11 @@ export class UserSerializer {
 		throw new UnsupportedOperationError();
 	}
 
-	public static serialize(user: User): string {
+	public static toDto(user: User): UserDto {
 		const middleNames: readonly string[] | undefined = user.getMiddleNames();
 		const lastChange: LocalDateTime | undefined = user.getLastChange();
 
-		const userDto: UserDto = {
+		return {
 			id: user.getId()?.toString(),
 			username: user.getUsername(),
 			firstName: user.getFirstName(),
@@ -22,10 +22,16 @@ export class UserSerializer {
 			email: user.getEmail(),
 			userType: user.getUserType().id,
 			passwordHash: user.getPasswordHash(),
-			lastChange: lastChange ? localDateTimeToString(lastChange, dateTimeFormatter) : undefined,
+			lastChange: lastChange
+				? localDateTimeToString(lastChange, dateTimeFormatter)
+				: undefined,
 			lastChangedBy: user.getLastChangedBy()?.toString(),
-			version: user.getVersion()?.toString()
+			version: user.getVersion()?.toString(),
 		};
+	}
+
+	public static serialize(user: User): string {
+		const userDto: UserDto = UserSerializer.toDto(user);
 
 		// TODO The replacer argument has a "this:any" parameter. Research how this works. It looks very mysterious /
 		// magical.
