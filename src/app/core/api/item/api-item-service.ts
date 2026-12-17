@@ -73,12 +73,7 @@ export class ApiItemService extends ItemService {
 
 	// Do not throw in that method, if the item doesn't exist anymore.
 	// The current client might try to delete an item, that another client already removed.
-	public override async deleteItem(item: Item): Promise<void> {
-		const itemId: bigint | undefined = item.getId();
-		if (itemId === undefined) {
-			throw new IllegalArgumentError('Item ID is undefined. Cannot delete item without ID.');
-		}
-
+	public override async deleteItem(itemId: bigint): Promise<void> {
 		const url: string = this.#url + '/delete-item/' + itemId.toString();
 		const resultStream$: Observable<unknown> = this.#httpClient.delete(url);
 		try {

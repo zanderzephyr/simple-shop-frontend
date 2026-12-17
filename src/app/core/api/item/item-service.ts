@@ -28,7 +28,7 @@ export abstract class ItemService {
 	 *
 	 * @returns The requested item.
 	 */
-	public abstract getItemById(id: bigint): Promise<Item>;
+	public abstract getItemById(itemId: bigint): Promise<Item>;
 
 	/**
 	 * Requests items based on the provided page configuration.
@@ -51,5 +51,5 @@ export abstract class ItemService {
 	 *
 	 * Does not throw if the item doesn't exist anymore.
 	 */
-	public abstract deleteItem(item: Item): Promise<void>;
+	public abstract deleteItem(itemId: bigint): Promise<void>;
 }

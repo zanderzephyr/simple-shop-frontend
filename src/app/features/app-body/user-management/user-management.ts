@@ -1,12 +1,12 @@
 import {
+	ChangeDetectionStrategy,
 	Component,
 	computed,
 	effect,
 	inject,
-	signal,
 	Signal,
+	signal,
 	WritableSignal,
-	ChangeDetectionStrategy,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -169,7 +169,7 @@ export class UserManagementComponent {
 		);
 		const result: MessageDialogResult | undefined = await dialogReference.getResult();
 		if (result === MessageDialogResult.CONFIRM) {
-			this.#userService.deleteUser(user).then(() => this.refresh());
+			this.#userService.deleteUser(user.getId()!).then(() => this.refresh());
 		}
 	}
 

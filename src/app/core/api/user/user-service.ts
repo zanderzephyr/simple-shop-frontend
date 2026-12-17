@@ -30,7 +30,7 @@ export abstract class UserService {
 	 *
 	 * @returns The requested user.
 	 */
-	public abstract getUserById(id: bigint): Promise<User>;
+	public abstract getUserById(userId: bigint): Promise<User>;
 
 	/**
 	 * Requests users based on the provided page configuration.
@@ -67,5 +67,5 @@ export abstract class UserService {
 	 *
 	 * @throws IllegalRequestError if the requesting user didn't have enough rights to delete the target user.
 	 */
-	public abstract deleteUser(user: User): Promise<void>;
+	public abstract deleteUser(userId: bigint): Promise<void>;
 }

@@ -81,12 +81,7 @@ export class ApiUserService extends UserService {
 		return zodUser().parse(userDto);
 	}
 
-	public override async deleteUser(user: User): Promise<void> {
-		const userId: bigint | undefined = user.getId();
-		if (userId === undefined) {
-			throw new IllegalArgumentError('User ID is undefined. Cannot delete user without ID.');
-		}
-
+	public override async deleteUser(userId: bigint): Promise<void> {
 		const url: string = this.#url + '/delete-user/' + userId.toString();
 		try {
 			const resultStream$: Observable<unknown> = this.#httpClient.delete(url);

@@ -1,12 +1,12 @@
 import {
+	ChangeDetectionStrategy,
 	Component,
 	computed,
 	effect,
 	inject,
-	signal,
 	Signal,
+	signal,
 	WritableSignal,
-	ChangeDetectionStrategy,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -167,7 +167,7 @@ export class InventoryComponent {
 		);
 		const result: MessageDialogResult | undefined = await dialogReference.getResult();
 		if (result === MessageDialogResult.CONFIRM) {
-			this.#itemService.deleteItem(item).then(() => this.refresh());
+			this.#itemService.deleteItem(item.getId()!).then(() => this.refresh());
 		}
 	}
 
