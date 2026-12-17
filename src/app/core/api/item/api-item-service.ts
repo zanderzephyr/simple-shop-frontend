@@ -71,10 +71,8 @@ export class ApiItemService extends ItemService {
 		return zodItem().parse(itemDto);
 	}
 
-	/*
-		  Do not throw in that method, if the item doesn't exist anymore.
-		 The current client might try to delete an item, that another client already removed.
-	   */
+	// Do not throw in that method, if the item doesn't exist anymore.
+	// The current client might try to delete an item, that another client already removed.
 	public override async deleteItem(item: Item): Promise<void> {
 		const itemId: bigint | undefined = item.getId();
 		if (itemId === undefined) {
