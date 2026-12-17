@@ -6,7 +6,8 @@ import { Item, zodItem } from '@api/item/model/item';
 import { ItemSerializer } from '@api/item/serializer/item-serializer';
 import { executeApiCall, ObjectNotFoundError } from '@core/utils/api-errors';
 import { IllegalArgumentError } from '@core/utils/common-errors';
-import { Page, PageDto, zodPage } from '@core/utils/page/page';
+import { Page, zodPage } from '@core/utils/page/page';
+import { PageDto } from '@core/utils/page/page-dto';
 import { PageConfig } from '@core/utils/page/page-config';
 import { Observable } from 'rxjs';
 
@@ -48,7 +49,7 @@ export class ApiItemService extends ItemService {
 
 		const pageStream$: Observable<PageDto<ItemDto>> = this.#httpClient.get<PageDto<ItemDto>>(
 			url,
-			options
+			options,
 		);
 		const pageDto: PageDto<ItemDto> = await executeApiCall(pageStream$);
 

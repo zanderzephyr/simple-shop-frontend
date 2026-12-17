@@ -1,5 +1,6 @@
-import { z, ZodType } from 'zod';
-import { PageMetaData, PageMetaDataDto, zodPageMetaData } from './page-meta-data';
+import { ZodType } from 'zod';
+import { PageMetaData } from './page-meta-data';
+import { zodPageDto } from '@core/utils/page/page-dto';
 
 export class Page<T> {
 	readonly #content: T[];
@@ -22,25 +23,8 @@ export class Page<T> {
 	}
 }
 
-export interface PageDto<T> {
-	content: T[];
-	page: PageMetaDataDto;
-}
-
-interface PageRawDto<T> {
-	content: T[];
-	page: PageMetaData;
-}
-
-function zodPageDto<T>(innerSchema: ZodType<T>): ZodType<PageRawDto<T>> {
-	return z.object({
-		content: z.array(innerSchema),
-		page: zodPageMetaData()
-	});
-}
-
 export function zodPage<T>(innerSchema: ZodType<T>): ZodType<Page<T>> {
 	return zodPageDto<T>(innerSchema).transform(
-		(data): Page<T> => new Page<T>(data.content, data.page)
+		(data): Page<T> => new Page<T>(data.content, data.page),
 	);
 }

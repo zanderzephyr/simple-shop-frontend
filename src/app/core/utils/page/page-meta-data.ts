@@ -1,5 +1,6 @@
 import { IllegalStateError } from '@core/utils/common-errors';
-import { z, ZodType } from 'zod';
+import { ZodType } from 'zod';
+import { zodPageMetaDataDto } from '@core/utils/page/page-meta-data-dto';
 
 const secretKey: symbol = Symbol('secretKey');
 
@@ -100,7 +101,7 @@ class PageMetaDataBuilder {
 			pageIndex: this.#pageIndex!,
 			pageSize: this.#pageSize!,
 			totalElements: this.#totalElements!,
-			totalPages: this.#totalPages!
+			totalPages: this.#totalPages!,
 		};
 	}
 
@@ -125,22 +126,6 @@ class PageMetaDataBuilder {
 	public build(): PageMetaData {
 		return new PageMetaData(this.#createPageMetaDataData());
 	}
-}
-
-export interface PageMetaDataDto {
-	number: number;
-	size: number;
-	totalElements: number;
-	totalPages: number;
-}
-
-function zodPageMetaDataDto(): ZodType<PageMetaDataDto> {
-	return z.object({
-		number: z.number(),
-		size: z.number(),
-		totalElements: z.number(),
-		totalPages: z.number()
-	});
 }
 
 export function zodPageMetaData(): ZodType<PageMetaData> {

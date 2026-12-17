@@ -8,7 +8,8 @@ import { UserService } from '@api/user/user-service';
 import { executeApiCall, ObjectNotFoundError } from '@core/utils/api-errors';
 import { IllegalArgumentError } from '@core/utils/common-errors';
 import { convertStringToEnum } from '@core/utils/data-type-utils';
-import { Page, PageDto, zodPage } from '@core/utils/page/page';
+import { Page, zodPage } from '@core/utils/page/page';
+import { PageDto } from '@core/utils/page/page-dto';
 import { PageConfig } from '@core/utils/page/page-config';
 import { Observable } from 'rxjs';
 
@@ -50,7 +51,7 @@ export class ApiUserService extends UserService {
 
 		const pageStream$: Observable<PageDto<UserDto>> = this.#httpClient.get<PageDto<UserDto>>(
 			url,
-			options
+			options,
 		);
 		const pageDto: PageDto<UserDto> = await executeApiCall(pageStream$);
 
