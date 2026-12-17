@@ -9,7 +9,6 @@ import { ApiItemService } from '@api/item/api-item-service';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Item, ItemBuilder, zodItem } from '@api/item/model/item';
 import * as ItemDto from '@api/item/dto/item-dto';
-import { parseLocalDateTime } from '@core/utils/data-type-utils';
 import { MediaType } from '@api/item/model/media-type';
 import { InvalidRequestError, ObjectNotFoundError } from '@core/utils/api-errors';
 import { ItemSerializer } from '@api/item/serializer/item-serializer';
@@ -24,6 +23,7 @@ import { Page, zodPage } from '@core/utils/page/page';
 import { PageDto } from '@core/utils/page/page-dto';
 import { PageMetaDataDto } from '@core/utils/page/page-meta-data-dto';
 import { PageMetaData } from '@core/utils/page/page-meta-data';
+import { IllegalArgumentError } from '@core/utils/common-errors';
 
 function createBasicItemBuilder(): ItemBuilder {
 	return new ItemBuilder()
@@ -34,10 +34,10 @@ function createBasicItemBuilder(): ItemBuilder {
 		.setDescription('that is a book you really should read.');
 }
 
-function createItemForRequesting(itemId: bigint): Item {
+function createItemForRequesting(itemId: bigint | undefined): Item {
 	return createBasicItemBuilder()
 		.setId(itemId)
-		.setLastChange(parseLocalDateTime('2026-12-10 11:12:13.123', ItemDto.dateTimeFormatter))
+		.setLastChange(LocalDateTime.now())
 		.setLastChangedBy(1n)
 		.setVersion(2n)
 		.build();
@@ -262,6 +262,68 @@ describe('ApiItemService', (): void => {
 			const expectedPage: Page<Item> = zodPage(zodItem()).parse(pageDto);
 			const actualPage: Page<Item> = await itemPagePromise;
 			validatePageMapping(expectedPage, actualPage);
+		}
+	});
+
+	it('modifyItem: requests the modification of an item and parses the returned DTO', async (): Promise<void> => {
+		const itemToModify: Item = createItemForRequesting(42n);
+		const modifiedItem: Item = createItemForRequesting(43n);
+
+		const itemPromise: Promise<Item> = service.modifyItem(itemToModify);
+
+		const req: TestRequest = httpTesting.expectOne(
+			'/api/items/v1/regular/modify-item/' + itemToModify.getId()!.toString(),
+		);
+		expect(req.request.method).toStrictEqual('PUT');
+		expect(req.request.body).toStrictEqual(ItemSerializer.serialize(itemToModify));
+
+		req.flush(ItemSerializer.toDto(modifiedItem));
+
+		const actualItem: Item = await itemPromise;
+		validateItemMapping(modifiedItem, actualItem);
+	});
+
+	it('modifyItem: requests the modification of an item without item ID', async (): Promise<void> => {
+		const itemToModify: Item = createItemForRequesting(undefined);
+
+		try {
+			await service.modifyItem(itemToModify);
+			expect.unreachable('Expected modifyItem to reject');
+		} catch (error: unknown) {
+			expect(error).toBeInstanceOf(IllegalArgumentError);
+			expect(error).toMatchObject({
+				message: 'Item ID is undefined. Cannot modify item without ID.',
+			});
+		}
+	});
+
+	it('modifyItem: rejects with ObjectNotFoundError when the item is not found (404)', async (): Promise<void> => {
+		const itemToModify: Item = createItemForRequesting(42n);
+		const itemPromise: Promise<Item> = service.modifyItem(itemToModify);
+
+		const req: TestRequest = httpTesting.expectOne(
+			'/api/items/v1/regular/modify-item/' + itemToModify.getId()!.toString(),
+		);
+		expect(req.request.method).toStrictEqual('PUT');
+		expect(req.request.body).toStrictEqual(ItemSerializer.serialize(itemToModify));
+
+		const serviceErrorResponse: ServiceErrorResponse = createItemNotFoundResponse(
+			itemToModify.getId()!,
+		);
+		const options = {
+			status: serviceErrorResponse.getHttpState(),
+			statusText: 'Not Found',
+		};
+		req.flush(ServiceErrorResponseSerializer.toDto(serviceErrorResponse), options);
+
+		try {
+			await itemPromise;
+			expect.unreachable('Expected modifyItem to reject');
+		} catch (error: unknown) {
+			expect(error).toBeInstanceOf(ObjectNotFoundError);
+			expect(error).toMatchObject({
+				message: 'Item not found!',
+			});
 		}
 	});
 });
