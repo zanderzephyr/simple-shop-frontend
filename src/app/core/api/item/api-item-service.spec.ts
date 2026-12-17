@@ -75,7 +75,7 @@ describe('ApiItemService', (): void => {
 	// httpTesting.verify makes sure, every request was expected and responded to.
 	afterEach((): void => httpTesting.verify());
 
-	it('requests the item by ID and parses the returned DTO', async (): Promise<void> => {
+	it('getItemById: requests the item by ID and parses the returned DTO', async (): Promise<void> => {
 		const itemToRequest: Item = createItemForRequesting();
 
 		const itemPromise: Promise<Item> = service.getItemById(itemToRequest.getId()!);
@@ -98,7 +98,7 @@ describe('ApiItemService', (): void => {
 			.build();
 	}
 
-	it('rejects with ObjectNotFoundError when the item is not found (404)', async (): Promise<void> => {
+	it('getItemById: rejects with ObjectNotFoundError when the item is not found (404)', async (): Promise<void> => {
 		const itemId: bigint = 42n;
 		const itemPromise: Promise<Item> = service.getItemById(itemId);
 
@@ -123,7 +123,7 @@ describe('ApiItemService', (): void => {
 		}
 	});
 
-	it('creates the item and parses the returned DTO', async (): Promise<void> => {
+	it('createItem: creates the item and parses the returned DTO', async (): Promise<void> => {
 		const itemBuilder: ItemBuilder = createBasicItemBuilder();
 		const itemToCreate: Item = itemBuilder.build();
 
@@ -148,7 +148,7 @@ describe('ApiItemService', (): void => {
 
 	// Testing the error path for one case only, that is enough. The case could be totally made up -
 	// we just test the right error.
-	it('rejects with InvalidRequestError when the item to create has bad fields (400)', async (): Promise<void> => {
+	it('createItem: rejects with InvalidRequestError when the item to create has bad fields (400)', async (): Promise<void> => {
 		const itemBuilder: ItemBuilder = createBasicItemBuilder();
 		itemBuilder.setId(42n);
 		const itemToCreate: Item = itemBuilder.build();
