@@ -326,4 +326,41 @@ describe('ApiItemService', (): void => {
 			});
 		}
 	});
+
+	it('deleteItem: requests the deletion of an item', async (): Promise<void> => {
+		const itemId: bigint = 42n;
+		const resultPromise: Promise<void> = service.deleteItem(itemId);
+
+		const req: TestRequest = httpTesting.expectOne(
+			'/api/items/v1/regular/delete-item/' + itemId.toString(),
+		);
+		expect(req.request.method).toStrictEqual('DELETE');
+
+		req.flush(null);
+
+		await resultPromise;
+	});
+
+	it("deleteItem: doesn't throw ObjectNotFoundError when the item is not found", async (): Promise<void> => {
+		const itemId: bigint = 42n;
+		const resultPromise: Promise<void> = service.deleteItem(itemId);
+
+		const req: TestRequest = httpTesting.expectOne(
+			'/api/items/v1/regular/delete-item/' + itemId.toString(),
+		);
+		expect(req.request.method).toStrictEqual('DELETE');
+
+		const serviceErrorResponse: ServiceErrorResponse = createItemNotFoundResponse(itemId);
+		const options = {
+			status: serviceErrorResponse.getHttpState(),
+			statusText: 'Not Found',
+		};
+		req.flush(ServiceErrorResponseSerializer.toDto(serviceErrorResponse), options);
+
+		try {
+			await resultPromise;
+		} catch (error: unknown) {
+			expect.unreachable('Expected deleteItem to not reject');
+		}
+	});
 });
